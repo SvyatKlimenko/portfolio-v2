@@ -182,5 +182,13 @@ add_action('admin_post_sviat_preview',function(){
     echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Private case preview</title></head><body style="margin:0"><iframe id="preview" title="Private case preview" style="border:0;width:100%;height:100vh" src="'.esc_url($front.'/preview/').'"></iframe><script>const frame=document.getElementById("preview"),origin='.wp_json_encode($origin).',project='.wp_json_encode($data,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';window.addEventListener("message",event=>{if(event.origin===origin&&event.source===frame.contentWindow&&event.data?.type==="sviat-preview-ready")frame.contentWindow.postMessage({type:"sviat-preview-data",project},origin)});</script></body></html>';exit;
 });
 
+// The headless site never needs the public user list; it exposes the administrator login name.
+add_filter('rest_endpoints',function($endpoints){
+    if(!is_user_logged_in()) foreach(array_keys($endpoints) as $route) if(strpos($route,'/wp/v2/users')===0) unset($endpoints[$route]);
+    return $endpoints;
+});
+add_filter('redirect_canonical',function($url){return isset($_GET['author'])?false:$url;});
+add_action('template_redirect',function(){if(isset($_GET['author'])||is_author()){status_header(404);nocache_headers();exit;}});
+
 require_once __DIR__.'/home.php';
 require_once __DIR__.'/publishing.php';

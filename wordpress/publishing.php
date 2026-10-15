@@ -3,6 +3,7 @@ if (!defined('ABSPATH')) exit;
 function sviat_publish_dir() { return defined('SVIAT_PUBLISH_DIR') ? SVIAT_PUBLISH_DIR : ''; }
 function sviat_publish_queue() {
     $dir=sviat_publish_dir();
+    if ($dir && is_file($dir.'/pending.json') && !is_link($dir.'/pending.json')) return array('stage'=>'queued'); // already queued: coalesce, do not rewrite
     if (!$dir || !is_dir($dir) || !is_writable($dir)) return new WP_Error('publisher_unavailable','Publisher is not configured or its queue is unavailable.',array('status'=>503));
     $job=array('id'=>wp_generate_uuid4(),'requestedAt'=>gmdate('c'));
     $temp=tempnam($dir,'request-');
@@ -31,10 +32,13 @@ function sviat_flush_publication(){
 add_action('transition_post_status',function($new,$old,$post){
     if ($new==='publish'||$old==='publish') sviat_request_publication($post->ID);
 },10,3);
+// Switching the home page changes the public site even though no published post changes status.
+add_action('updated_option',function($option,$old,$new){if($option==='sviat_home_page_id'&&$old!==$new)sviat_request_publication((int)$new);},10,3);
 add_action('before_delete_post',function($id){if(get_post_status($id)==='publish')sviat_request_publication($id);});
 function sviat_publication_status() {
     $dir=sviat_publish_dir();
     if (!$dir) return array('stage'=>'disconnected','message'=>'Publisher is not configured on this server.');
+    if (($status0=is_readable($dir.'/status.json')?json_decode(file_get_contents($dir.'/status.json'),true):null) && ($status0['stage']??'')==='success' && get_option('sviat_publish_error')) delete_option('sviat_publish_error');
     if ($error=get_option('sviat_publish_error')) return array('stage'=>'error','message'=>$error);
     $status=is_readable($dir.'/status.json')?json_decode(file_get_contents($dir.'/status.json'),true):array();
     if (!is_array($status)) $status=array();

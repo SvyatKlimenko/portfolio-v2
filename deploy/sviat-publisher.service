@@ -1,5 +1,7 @@
 [Unit]
 Description=Process WordPress publication queue
+StartLimitIntervalSec=120
+StartLimitBurst=5
 Wants=network-online.target
 After=network-online.target
 
@@ -12,8 +14,24 @@ EnvironmentFile=/opt/sviat/repo/.env.production.local
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/python3 /opt/sviat/repo/deploy/publish-worker.py
 TimeoutStartSec=30min
+TimeoutStopSec=60
 KillMode=control-group
 NoNewPrivileges=true
 PrivateTmp=true
 UMask=0007
-
+# Resource and sandbox limits: the build runs npm lifecycle scripts and repo code.
+Nice=10
+CPUWeight=50
+MemoryMax=6G
+ProtectSystem=strict
+ReadWritePaths=/opt/sviat/repo /srv/sviat /var/lib/sviat-publisher /home/deploy
+ProtectHome=read-only
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=

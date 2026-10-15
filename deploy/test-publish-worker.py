@@ -43,4 +43,27 @@ class WorkerTests(unittest.TestCase):
             with self.assertRaises(OSError): w.run()
         self.assertEqual(self.status(),'error')
 
+    def test_planted_status_symlink_is_not_followed(self):
+        target=w.QUEUE/'victim.txt';target.write_text('keep')
+        (w.QUEUE/'status.tmp').symlink_to(target)
+        w.status('build')
+        self.assertEqual(target.read_text(),'keep');self.assertEqual(self.status(),'build')
+    def test_non_regular_queue_entry_is_discarded(self):
+        (w.QUEUE/'pending.json').mkdir()
+        with patch.object(w.subprocess,'run') as run: w.run();run.assert_not_called()
+        self.assertEqual(self.status(),'error');self.assertFalse((w.QUEUE/'pending.json').exists())
+    def test_timeout_records_failure_and_clears_marker(self):
+        self.queue()
+        with patch.object(w.subprocess,'run',side_effect=w.subprocess.TimeoutExpired('x',1)): w.run()
+        self.assertEqual(self.status(),'error');self.assertFalse((w.QUEUE/'running.json').exists())
+    def test_sigterm_records_failure_and_clears_marker(self):
+        self.queue()
+        with patch.object(w.subprocess,'run',side_effect=SystemExit(143)):
+            with self.assertRaises(SystemExit): w.run()
+        self.assertEqual(self.status(),'error');self.assertFalse((w.QUEUE/'running.json').exists())
+    def test_lock_held_gets_specific_message(self):
+        self.queue()
+        with patch.object(w.subprocess,'run',return_value=SimpleNamespace(returncode=75)): w.run()
+        self.assertIn('Another publication',json.loads((w.QUEUE/'status.json').read_text())['message'])
+
 if __name__=='__main__': unittest.main()
