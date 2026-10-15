@@ -83,16 +83,30 @@ export default function Sculpture({kind}:{kind:string}){
    const orbit=new T.Group();scene.add(orbit);const orbitMaterial=new T.MeshBasicMaterial({color:accent,transparent:true,opacity:.23,depthWrite:false});extras.push(orbitMaterial);
    for(let i=0;i<2;i++){const geo=new T.TorusGeometry(kind==='hero'?2.8:2.2,.008,6,100);geometries.push(geo);const mesh=new T.Mesh(geo,orbitMaterial);mesh.rotation.set(.4+i*.8,.5,-.3);orbit.add(mesh)}
    const dustGeo=new T.SphereGeometry(.035,8,8);geometries.push(dustGeo);for(let i=0;i<14;i++){const mesh=new T.Mesh(dustGeo,mats[i%3]);const angle=i*2.399;mesh.position.set(Math.cos(angle)*2.6,Math.sin(angle)*2.1,Math.sin(i)*.6);orbit.add(mesh)}
-   let baseDistance=10.8;const fitBox=new T.Box3(),corner=new T.Vector3();
-   function fitCamera(instant=false){group.updateMatrixWorld(true);fitBox.setFromObject(group);const tan=Math.tan(T.MathUtils.degToRad(camera.fov/2));let distance=baseDistance;for(const x of [fitBox.min.x,fitBox.max.x])for(const y of [fitBox.min.y,fitBox.max.y])for(const z of [fitBox.min.z,fitBox.max.z]){corner.set(x,y,z);distance=Math.max(distance,z+Math.abs(x)/(tan*camera.aspect*.82),z+Math.abs(y)/(tan*.72))}const target=amount>.01?distance:baseDistance;camera.position.z=instant?target:T.MathUtils.lerp(camera.position.z,target,.16)}
+   let baseDistance=10.8,bottomLimit=-.65;
+   // Fit actual part bounds, not the empty corners of one enclosing box.
+   const fitPoints:{mesh:Three.Mesh;local:Three.Vector3;world:Three.Vector3}[]=[];
+   group.traverse(object=>{if(!(object instanceof T.Mesh))return;object.geometry.computeBoundingBox();const b=object.geometry.boundingBox!;for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z])fitPoints.push({mesh:object,local:new T.Vector3(x,y,z),world:new T.Vector3()})});
+   function fitCamera(instant=false){
+    group.updateMatrixWorld(true);for(const p of fitPoints)p.world.copy(p.local).applyMatrix4(p.mesh.matrixWorld);
+    const ty=Math.tan(T.MathUtils.degToRad(camera.fov/2)),tx=ty*camera.aspect,left=-.93,right=.93,top=.82;
+    const intervals=(z:number)=>{let xmin=-Infinity,xmax=Infinity,ymin=-Infinity,ymax=Infinity;for(const {world:p} of fitPoints){const dz=z-p.z;if(dz<.55)return null;xmin=Math.max(xmin,p.x-right*tx*dz);xmax=Math.min(xmax,p.x-left*tx*dz);ymin=Math.max(ymin,p.y-top*ty*dz);ymax=Math.min(ymax,p.y-bottomLimit*ty*dz)}return xmin<=xmax&&ymin<=ymax?{x:(xmin+xmax)/2,y:(ymin+ymax)/2}:null};
+    let low=.6,high=35;for(let i=0;i<20;i++){const mid=(low+high)/2;if(intervals(mid))high=mid;else low=mid}
+    const z=Math.max(baseDistance*.92,high+.08),center=intervals(z)!;
+    const blend=instant?1:.12;camera.position.x=T.MathUtils.lerp(camera.position.x,center.x,blend);camera.position.y=T.MathUtils.lerp(camera.position.y,center.y,blend);
+    // Stay clear of edges throughout the transition, including a paused rotation.
+    let safeZ=z;for(const {world:p} of fitPoints){const x=p.x-camera.position.x,y=p.y-camera.position.y;safeZ=Math.max(safeZ,p.z+x/(tx*(x>=0?right:left)),p.z+y/(ty*(y>=0?top:bottomLimit)))}
+    camera.position.z=Math.max(safeZ,T.MathUtils.lerp(camera.position.z,z,blend));
+   }
    let visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=0,dirty=true,previousTurn=state.current.turn,previousSpread=state.current.spread,previousReduced=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
-   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(6000000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;baseDistance=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.position.z=baseDistance;camera.updateProjectionMatrix();fitCamera(true)};const ro=new ResizeObserver(resize);ro.observe(el);resize();
+   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;const controls=el.parentElement?.querySelector('.sculpture-controls')?.getBoundingClientRect();const hostRect=el.getBoundingClientRect();bottomLimit=controls?1-2*(controls.top-hostRect.top-14)/h:-.65;renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(6000000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;baseDistance=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.position.z=baseDistance;camera.updateProjectionMatrix();fitCamera(true)};const ro=new ResizeObserver(resize);ro.observe(el);resize();
    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});io.observe(el);
    const move=(e:PointerEvent)=>{const r=el.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;if(drag){state.current.turn+=(e.clientX-prev)*.008;prev=e.clientX}};
    const down=(e:PointerEvent)=>{if(e.pointerType==='touch'||e.button!==0)return;drag=true;prev=e.clientX;el.setPointerCapture(e.pointerId)};
    const up=()=>{drag=false};const leave=()=>{if(!drag){px=0;py=0}};
    el.addEventListener('pointermove',move);el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);el.addEventListener('pointerleave',leave);
    const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);if(!visible||document.hidden||now-last<32)return;const dt=Math.min((now-last)/1000,.05);last=now;
+    const controlRect=el.parentElement?.querySelector('.sculpture-controls')?.getBoundingClientRect();if(controlRect){const rect=el.getBoundingClientRect();bottomLimit=1-2*(controlRect.top-rect.top-14)/rect.height;}
     const turnChanged=state.current.turn!==previousTurn,spreadChanged=state.current.spread!==previousSpread;
     if(motion.matches!==previousReduced)dirty=true;
     previousReduced=motion.matches;
