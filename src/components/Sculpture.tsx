@@ -24,22 +24,35 @@ export default function Sculpture({kind}:{kind:string}){
    const parts:{mesh:Three.Object3D;pos:Three.Vector3;dir:Three.Vector3}[]=[];
    function part(mesh:Three.Object3D,x:number,y:number,z:number,dx=0,dy=0,dz=.8){mesh.position.set(x,y,z);group.add(mesh);parts.push({mesh,pos:mesh.position.clone(),dir:new T.Vector3(dx,dy,dz)});return mesh}
    function box(w:number,h:number,d:number,m:number,x:number,y:number,z:number,dx=0,dy=0,dz=.8){const s=new T.Shape(),r=Math.min(.12,w/3,h/3),a=-w/2,b=-h/2;s.moveTo(a+r,b);s.lineTo(a+w-r,b);s.quadraticCurveTo(a+w,b,a+w,b+r);s.lineTo(a+w,b+h-r);s.quadraticCurveTo(a+w,b+h,a+w-r,b+h);s.lineTo(a+r,b+h);s.quadraticCurveTo(a,b+h,a,b+h-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:Math.min(.04,w*.12,h*.12,d*.2),bevelThickness:Math.min(.04,d*.2),bevelSegments:3,steps:1});g.center();geometries.push(g);return part(new T.Mesh(g,mats[m]),x,y,z,dx,dy,dz)}
-   function label(text:string,w:number,h:number,x:number,y:number,z:number,color='#303b36',owner?:Three.Mesh){const c=document.createElement('canvas');c.width=1024;c.height=256;const ctx=c.getContext('2d')!;ctx.fillStyle=color;ctx.font='500 100px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,512,128,960);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});extras.push(mat);const g=new T.PlaneGeometry(w,h);geometries.push(g);const mesh=new T.Mesh(g,mat);if(!owner)throw new Error('Labels require a supporting surface');return attach(mesh,owner,x,y);}
+   function label(text:string,w:number,h:number,x:number,y:number,z:number,color='#303b36',owner?:Three.Mesh){const c=document.createElement('canvas');c.width=2048;c.height=Math.max(128,Math.round(2048*h/w));const ctx=c.getContext('2d')!;ctx.fillStyle=color;let fontSize=c.height*.68;ctx.font=`600 ${fontSize}px Arial`;fontSize*=Math.min(1,c.width*.94/ctx.measureText(text).width);ctx.font=`600 ${fontSize}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,c.width/2,c.height/2);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});extras.push(mat);const g=new T.PlaneGeometry(w,h);geometries.push(g);const mesh=new T.Mesh(g,mat);if(!owner)throw new Error('Labels require a supporting surface');return attach(mesh,owner,x,y);}
    // Decals belong to their physical surface, including during layer expansion.
    function attach(mesh:Three.Mesh,owner:Three.Mesh,x:number,y:number){owner.geometry.computeBoundingBox();const front=owner.geometry.boundingBox!.max.z;mesh.position.set(x-owner.position.x,y-owner.position.y,front+.012);owner.add(mesh);return mesh;}
 
    function ring(r:number,t:number,m:number,x:number,y:number,z:number){const g=new T.TorusGeometry(r,t,16,64);geometries.push(g);return part(new T.Mesh(g,mats[m]),x,y,z,.4,.2,1.3)}
    function screen(w:number,h:number,x:number,y:number,z:number,theme:string,owner:Three.Mesh){
-    const c=document.createElement('canvas');c.width=1200;c.height=800;const a=c.getContext('2d')!;
+    const c=document.createElement('canvas');c.width=2400;c.height=1600;const a=c.getContext('2d')!;a.scale(2,2);
     const dark=theme==='code';a.fillStyle=dark?'#253b37':'#faf8f0';a.fillRect(0,0,1200,800);
     const rect=(x:number,y:number,w:number,h:number,color:string,r=15)=>{a.fillStyle=color;a.beginPath();a.roundRect(x,y,w,h,r);a.fill()};
-    const text=(t:string,x:number,y:number,size:number,color=dark?'#e5eee5':'#303b36')=>{a.fillStyle=color;a.font=`500 ${size}px Arial`;a.fillText(t,x,y)};
+    const text=(t:string,x:number,y:number,size:number,color=dark?'#e5eee5':'#303b36')=>{a.fillStyle=color;a.font=`600 ${size}px Arial`;a.fillText(t,x,y)};
     rect(0,0,1200,75,dark?'#304a43':'#e9e9df',0);['#e69b83','#d6c28e','#97b5a2'].forEach((v,i)=>rect(26+i*30,28,14,14,v,7));text(theme==='code'?'components / experience.tsx':theme==='bank'?'FIB / Everyday banking':theme==='cms'?'Workspace / Content systems':theme==='studio'?'qubstudio / Digital experiences':'sviat.studio / Selected experiments',170,48,22);
     if(dark){['const experience = {','  design: "thoughtful",','  content: connected,','  components: reusable,','  performance: essential','};','','export default function Build() {','  return <SomethingGood />','}'].forEach((s,i)=>{text(String(i+1).padStart(2,'0'),35,140+i*58,22,'#718f83');text(s,95,140+i*58,31,i%3===0?'#efb399':'#bcd5c9')})}
     else if(theme==='bank'){text('Good morning.',65,150,30);text('Your everyday, simplified.',65,225,55);rect(65,280,1070,220,'#80a28b');text('TOTAL BALANCE',100,330,22,'#f8faf3');text('12,480.00',100,415,76,'#ffffff');['Send','Receive','Cards'].forEach((t,i)=>{rect(65+i*365,540,335,95,'#e2e9df');text(t,100+i*365,599,30)});text('Recent activity',65,700,28);rect(65,740,850,8,'#d7e0d4')}
     else if(theme==='cms'){rect(25,100,200,665,'#e7e5ef');['Overview','Collections','Media','Languages','Settings'].forEach((t,i)=>text(t,50,155+i*72,23));text('Content, connected.',275,175,55);['CMS','API','WEB'].forEach((t,i)=>{rect(275+i*290,245,265,330,['#d5c5df','#eab69e','#bacfc5'][i]);text(t,305+i*290,310,30);for(let j=0;j<4;j++)rect(305+i*290,365+j*38,180-j*20,10,'#ffffff88')});text('One system. Every touchpoint.',275,660,30);rect(275,700,810,20,'#d7e1d6')}
     else {text(theme==='studio'?'Ideas into':'Thoughtfully',65,205,80);text(theme==='studio'?'experiences.':'built experiences.',65,300,80);text('DESIGN / DEVELOPMENT / ALL THE DETAILS',65,365,20);rect(65,410,295,70,'#303b36',35);text('Explore the work  ↗',95,455,25,'#ffffff');for(let i=0;i<3;i++){rect(65+i*365,540,335,205,['#e9b298','#bed0c3','#c8c5dc'][i]);for(let j=0;j<5;j++)rect(90+i*365+j*47,690-j*23,30,30+j*23,'#ffffff88',6)}}
-    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex});extras.push(mat);const geo=new T.PlaneGeometry(w,h);geometries.push(geo);return attach(new T.Mesh(geo,mat),owner,x,y);
+    // Portrait screens use their own layout, preserving the glyph proportions.
+    if(w/h<1){
+     const W=720,H=Math.round(W*h/w);c.width=W*2;c.height=H*2;a.setTransform(2,0,0,2,0,0);a.fillStyle=dark?'#18352f':'#faf8f0';a.fillRect(0,0,W,H);
+     rect(0,0,W,72,dark?'#284a40':'#e7e9e0',0);text(dark?'experience.tsx':theme==='bank'?'FIB / Banking':'qubstudio',28,46,26);
+     if(dark){['const experience = {','  design: "thoughtful",','  content: connected,','  components: reusable,','  performance: essential','};','','export default Build;'].forEach((line,i)=>text(line,30,135+i*72,30,i%3===0?'#ffbf99':'#d4e9dc'));rect(28,H-100,W-56,1,'#55786b');text('TypeScript   •   Ready',30,H-48,24,'#b7d7c5')}
+     else if(theme==='bank'){text('Good morning.',36,145,34);text('Everyday banking.',36,205,46);rect(32,250,W-64,250,'#315d49');text('AVAILABLE BALANCE',60,305,24,'#d9edda');text('12,480.00',60,395,66,'#ffffff');text('Personal account',60,455,25,'#d9edda');['Send','Receive','Cards'].forEach((t,i)=>{rect(32+i*225,540,206,110,'#e3eadf');text(t,52+i*225,605,29)});text('Recent activity',36,740,34);['Online payment','Transfer received','Card transaction'].forEach((t,i)=>{text(t,36,820+i*95,28);rect(36,850+i*95,W-72,1,'#c5d3c7')});}
+     else{text('Ideas into',36,170,64);text('experiences.',36,250,64);text('Design / Development',36,320,27);rect(36,390,W-72,210,'#e9b298');text('01 / Selected work',60,450,32);text('Digital experiences',60,520,27);rect(36,640,W-72,160,'#bed0c3');text('02 / Our process',60,700,32);text('Explore the studio',36,H-50,28)}
+    }else{
+     // Interface detail remains part of the screen texture, avoiding overlapping geometry.
+     rect(970,92,175,36,'#e0eadf',18);text('●  Connected',985,117,19,'#31503c');
+     if(theme==='cms'){text('12 collections',280,745,22);text('EN / DE / FR',760,745,22)}
+     else if(!dark&&theme!=='bank'){text('01 / Interface',88,780,20);text('02 / Content',453,780,20);text('03 / Delivery',818,780,20)}
+    }
+    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false});extras.push(mat);const geo=new T.PlaneGeometry(w,h);geometries.push(geo);return attach(new T.Mesh(geo,mat),owner,x,y);
    }
    if(kind==='hero'){
     box(4.25,2.95,.25,3,0,.1,-.35,0,0,-.8);const display=box(4.13,2.83,.1,0,0,.1,-.17,0,0,-.8) as Three.Mesh;screen(3.98,2.65,0,.1,0,'hero',display);
@@ -49,7 +62,7 @@ export default function Sculpture({kind}:{kind:string}){
     const badge=box(2.6,.3,.2,0,.1,-1.65,-.15,0,-.6,.2) as Three.Mesh;label('WORDPRESS  ×  REACT',2.1,.13,.1,-1.65,0,'#303b36',badge);
    }else if(kind==='mint'){
     const phone=box(2.05,3.4,.22,3,.7,.15,-.3,.45,.2,-.4) as Three.Mesh;screen(1.8,3.1,.7,.15,0,'bank',phone);
-    const card=box(2.7,1.65,.16,1,-.7,-.6,.7,-.6,-.3,1.3) as Three.Mesh;label('First Iraqi Bank',2.25,.32,-.7,-.18,0,'#ffffff',card);label('••••  2024',1.4,.24,-.6,-1.1,0,'#ffffff',card);
+    const card=box(2.7,1.65,.16,1,-.7,-.6,.7,-.6,-.3,1.3) as Three.Mesh;label('First Iraqi Bank',2.25,.32,-.7,-.18,0,'#ffffff',card);label('••••  2024',1.4,.24,-.6,-1.1,0,'#ffffff',card);label('DEBIT',.44,.10,.22,-1.1,0,'#173b2b',card);label('DIGITAL / PERSONAL',1.35,.09,-.88,-.38,0,'#173b2b',card);
     box(.4,.3,.04,0,-1.5,-.65,.83,-.6,-.3,1.3);for(let i=0;i<5;i++)box(.025,.22,.012,3,-1.64+i*.07,-.65,.87,-.6,-.3,1.3);
     const contactless=ring(.12,.016,0,.25,-.58,.85);parts.find(p=>p.mesh===contactless)!.dir.set(-.6,-.3,1.3);
     box(.45,.055,.03,3,.7,1.66,-.13,.45,.2,-.4);
@@ -59,9 +72,9 @@ export default function Sculpture({kind}:{kind:string}){
     const mobile=box(1.25,1.65,.14,3,-1.7,-.65,.65,-.5,-.3,1.2) as Three.Mesh;screen(1.12,1.5,-1.7,-.65,0,'studio',mobile);
    }else if(kind==='lavender'){
     const panel=box(3.6,2.6,.18,0,0,0,-.5,0,0,-.7) as Three.Mesh;screen(3.4,2.4,0,0,0,'cms',panel);
-    const badge=box(1.3,.8,.15,0,1.3,-1,.8,.5,-.4,1.2) as Three.Mesh;label('PUBLISHED',1,.17,1.3,-.8,0,'#303b36',badge);for(let i=0;i<5;i++)box(.12,.12+i*.06,.04,2,.9+i*.2,-1.1,.94,.5,-.4,1.2);ring(.28,.09,1,1.9,1.1,.5);
+    const badge=box(1.3,.8,.15,0,1.3,-1,.8,.5,-.4,1.2) as Three.Mesh;label('PUBLISHED',1,.17,1.3,-.8,0,'#203a2d',badge);label('ALL SYSTEMS READY',1,.075,1.3,-1.29,0,'#31503c',badge);for(let i=0;i<5;i++)box(.12,.12+i*.06,.04,2,.9+i*.2,-1.1,.94,.5,-.4,1.2);ring(.28,.09,1,1.9,1.1,.5);
    }else{
-    box(3.1,3.1,.18,2,0,0,-.5,0,0,-.6);box(2.15,2.15,.28,3,0,0,-.1,0,0,.4);const cap=box(1.8,1.8,.12,0,0,0,.18,0,0,1) as Three.Mesh;label('ambiq',1.4,.42,0,.2,0,'#303b36',cap);label('LESS POWER',1.3,.19,0,-.35,0,'#303b36',cap);label('APOLLO / ULTRA LOW POWER',1.7,.1,0,-.65,0,'#303b36',cap);
+    box(3.1,3.1,.18,2,0,0,-.5,0,0,-.6);box(2.15,2.15,.28,3,0,0,-.1,0,0,.4);const cap=box(1.8,1.8,.12,0,0,0,.18,0,0,1) as Three.Mesh;label('ambiq',1.4,.42,0,.2,0,'#303b36',cap);label('LESS POWER',1.3,.19,0,-.35,0,'#303b36',cap);label('APOLLO / ULTRA LOW POWER',1.55,.1,0,-.65,0,'#303b36',cap);label('ARM  /  MCU',.9,.09,0,.66,0,'#31503c',cap);
     for(let i=0;i<8;i++)for(const side of [-1,1]){box(.12,.36,.12,0,-.98+i*.28,side*1.35,-.27,0,side*.3,0);box(.36,.12,.12,0,side*1.35,-.98+i*.28,-.27,side*.3,0,0)}
     // Board traces stay with the board; no duplicate pins or coplanar overlays.
     for(let i=0;i<6;i++){const offset=-1.25+i*.5;box(.025,.2,.012,0,offset,1.44,-.36,0,0,-.6);box(.2,.025,.012,0,1.44,offset,-.36,0,0,-.6)}
@@ -70,8 +83,10 @@ export default function Sculpture({kind}:{kind:string}){
    const orbit=new T.Group();scene.add(orbit);const orbitMaterial=new T.MeshBasicMaterial({color:accent,transparent:true,opacity:.23,depthWrite:false});extras.push(orbitMaterial);
    for(let i=0;i<2;i++){const geo=new T.TorusGeometry(kind==='hero'?2.8:2.2,.008,6,100);geometries.push(geo);const mesh=new T.Mesh(geo,orbitMaterial);mesh.rotation.set(.4+i*.8,.5,-.3);orbit.add(mesh)}
    const dustGeo=new T.SphereGeometry(.035,8,8);geometries.push(dustGeo);for(let i=0;i<14;i++){const mesh=new T.Mesh(dustGeo,mats[i%3]);const angle=i*2.399;mesh.position.set(Math.cos(angle)*2.6,Math.sin(angle)*2.1,Math.sin(i)*.6);orbit.add(mesh)}
+   let baseDistance=10.8;const fitBox=new T.Box3(),corner=new T.Vector3();
+   function fitCamera(instant=false){group.updateMatrixWorld(true);fitBox.setFromObject(group);const tan=Math.tan(T.MathUtils.degToRad(camera.fov/2));let distance=baseDistance;for(const x of [fitBox.min.x,fitBox.max.x])for(const y of [fitBox.min.y,fitBox.max.y])for(const z of [fitBox.min.z,fitBox.max.z]){corner.set(x,y,z);distance=Math.max(distance,z+Math.abs(x)/(tan*camera.aspect*.82),z+Math.abs(y)/(tan*.72))}const target=amount>.01?distance:baseDistance;camera.position.z=instant?target:T.MathUtils.lerp(camera.position.z,target,.16)}
    let visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=0,dirty=true,previousTurn=state.current.turn,previousSpread=state.current.spread,previousReduced=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
-   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7,Math.sqrt(2800000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;camera.position.z=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
+   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(6000000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;baseDistance=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.position.z=baseDistance;camera.updateProjectionMatrix();fitCamera(true)};const ro=new ResizeObserver(resize);ro.observe(el);resize();
    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});io.observe(el);
    const move=(e:PointerEvent)=>{const r=el.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;if(drag){state.current.turn+=(e.clientX-prev)*.008;prev=e.clientX}};
    const down=(e:PointerEvent)=>{if(e.pointerType==='touch'||e.button!==0)return;drag=true;prev=e.clientX;el.setPointerCapture(e.pointerId)};
@@ -84,7 +99,7 @@ export default function Sculpture({kind}:{kind:string}){
     if(state.current.paused){
      if(turnChanged)group.rotation.y+=state.current.turn-previousTurn;
      if(spreadChanged){amount=state.current.spread?1:0;parts.forEach(({mesh,pos,dir})=>mesh.position.copy(pos).addScaledVector(dir,amount))}
-     if(dirty||turnChanged||spreadChanged)renderer.render(scene,camera);
+     if(dirty||turnChanged||spreadChanged){fitCamera(true);renderer.render(scene,camera);}
      previousTurn=state.current.turn;previousSpread=state.current.spread;dirty=false;return;
     }
     if(motion.matches&&!dirty&&!turnChanged&&!spreadChanged)return;
@@ -95,7 +110,7 @@ export default function Sculpture({kind}:{kind:string}){
     parts.forEach(({mesh,pos,dir})=>mesh.position.copy(pos).addScaledVector(dir,amount));
     const intro=moving?Math.max(0,1-time/1.6):0;
     const ry=-.32+state.current.turn+(moving?px*.55+scroll*.45+intro*.6:0),rx=.12+(moving?py*.25+scroll*.2:0);
-    group.rotation.y+=(ry-group.rotation.y)*(motion.matches?1:.065);group.rotation.x+=(rx-group.rotation.x)*(motion.matches?1:.065);group.rotation.z=-.09+Math.sin(time*.5)*.025;group.position.y=Math.sin(time*.8)*.08-intro*.45;group.scale.setScalar(1-intro*.18);orbit.rotation.z=time*.055;orbit.rotation.y=Math.sin(time*.2)*.15;renderer.render(scene,camera)};
+    group.rotation.y+=(ry-group.rotation.y)*(motion.matches?1:.065);group.rotation.x+=(rx-group.rotation.x)*(motion.matches?1:.065);group.rotation.z=-.09+Math.sin(time*.5)*.025;group.position.y=Math.sin(time*.8)*.08-intro*.45;group.scale.setScalar(1-intro*.18);orbit.rotation.z=time*.055;orbit.rotation.y=Math.sin(time*.2)*.15;fitCamera(motion.matches);renderer.render(scene,camera)};
    frame=requestAnimationFrame(tick);setReady(true);
    cleanup=()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',down);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('pointerleave',leave);geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());[...mats,...extras].forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()};
   };
