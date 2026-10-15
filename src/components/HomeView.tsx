@@ -193,7 +193,7 @@ export default function HomeView({
             <span>
               <Lines text={h.aboutCoordinates} />
             </span>
-            <div className="sun-mark" />
+            <div className="dev-mark" aria-hidden="true"><span>&lt;/&gt;</span><span>{"{ }"}</span><span>✳</span></div>
             <span>
               <Lines text={h.aboutLocation} />
             </span>
