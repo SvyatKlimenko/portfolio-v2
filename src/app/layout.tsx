@@ -9,14 +9,13 @@ import { PageTransitions } from "@/components/PageTransitions";
 import Header from "@/components/Header";
 import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from '@/lib/seo';
 const dmSans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--font-dm-sans" });
 const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope" });
 export const metadata: Metadata = {
   icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" } },
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ||
-      "https://sviat-studio-portfolio-2026.cheerygrape4.chatgpt.site",
-  ),
+  metadataBase: new URL(siteUrl),
+  twitter: { card: 'summary_large_image', images: ['/social.png'] },
   title: {
     default: "Sviatoslav Klymenko — WordPress & React Developer",
     template: "%s — Sviatoslav Klymenko",

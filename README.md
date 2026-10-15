@@ -8,6 +8,8 @@ Node.js 20.9+ is required. Run `npm install`, then `npm run dev` (http://127.0.0
 
 ## WordPress
 
+Production Ubuntu / Contabo setup, HTTPS, backup, restore and GEO: [deployment guide](docs/contabo-ubuntu.md). Reusable configuration is in `deploy/`. Run `node scripts/check-seo.mjs` after building to validate indexable routes and preview exclusions.
+
 The site works immediately with `src/lib/projects.ts`. To use WordPress:
 
 1. Copy the entire `wordpress/` directory, including `assets/`, to `wp-content/plugins/sviat-portfolio/` and activate the plugin. The implementation is tested on WordPress 7.1.3.

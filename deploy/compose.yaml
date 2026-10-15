@@ -1,0 +1,45 @@
+name: sviat-portfolio
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: portfolio
+      MARIADB_USER: portfolio
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    logging:
+      options: { max-size: '10m', max-file: '3' }
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8088:80'
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: portfolio
+      WORDPRESS_DB_USER: portfolio
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+        define('FORCE_SSL_ADMIN', true);
+        define('WP_HOME', 'https://${CMS_DOMAIN:?Set CMS_DOMAIN}');
+        define('WP_SITEURL', 'https://${CMS_DOMAIN:?Set CMS_DOMAIN}');
+    volumes:
+      - wordpress:/var/www/html
+      - ../wordpress:/var/www/html/wp-content/plugins/sviat-portfolio:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    logging:
+      options: { max-size: '10m', max-file: '3' }
+volumes:
+  database:
+  wordpress:

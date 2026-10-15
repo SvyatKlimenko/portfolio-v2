@@ -1,0 +1,36 @@
+# Replace both example domains before installing. Caddy manages HTTPS.
+example.com {
+    root * /srv/sviat/current
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Content-Security-Policy "frame-ancestors 'self' https://cms.example.com; object-src 'none'; base-uri 'self'"
+    }
+    @assets path /_next/static/*
+    header @assets Cache-Control "public, max-age=31536000, immutable"
+    @documents not path /_next/static/*
+    header @documents Cache-Control "public, max-age=0, must-revalidate"
+    @preview path /preview /preview/*
+    header @preview X-Robots-Tag "noindex, nofollow"
+    file_server
+    handle_errors {
+        rewrite * /404.html
+        file_server
+    }
+}
+
+cms.example.com {
+    encode zstd gzip
+    header {
+        X-Robots-Tag "noindex, nofollow"
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+    @blocked path /xmlrpc.php /.env /.git/* /wp-config.php /wp-content/debug.log
+    respond @blocked 404
+    @uploadedScripts path_regexp uploaded (?i)^/wp-content/uploads/.*\.(php[0-9]?|phtml|phar)(/|$)
+    respond @uploadedScripts 404
+    reverse_proxy 127.0.0.1:8088
+}
