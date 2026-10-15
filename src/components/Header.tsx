@@ -23,9 +23,19 @@ export default function Header() {
   }, []);
   useEffect(() => {
     if (!open) return;
-    // The disclosure sits after its links visually; move keyboard users into it.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const background = Array.from(document.querySelectorAll<HTMLElement>('main, footer, .skip-link'));
+    const previousInert = background.map(el => el.inert);
+    background.forEach(el => { el.inert = true; });
     navigation.current?.querySelector<HTMLAnchorElement>('a')?.focus();
     const close = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        const items = Array.from(header.current?.querySelectorAll<HTMLElement>('a, button') || []);
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }
       if (e.key === "Escape") {
         setOpen(false);
         toggle.current?.focus();
@@ -37,12 +47,14 @@ export default function Header() {
     document.addEventListener("keydown", close);
     document.addEventListener("pointerdown", outside);
     return () => {
+      document.body.style.overflow = previousOverflow;
+      background.forEach((el, i) => { el.inert = previousInert[i]; });
       document.removeEventListener("keydown", close);
       document.removeEventListener("pointerdown", outside);
     };
   }, [open]);
   return (
-    <header ref={header} className="site-header" onBlur={(e) => {
+    <header ref={header} className={`site-header ${open ? "menu-is-open" : ""}`} onBlur={(e) => {
       if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
     }}>
       <TransitionLink
@@ -61,6 +73,7 @@ export default function Header() {
         className={open ? "open" : ""}
         inert={mobile && !open}
       >
+        <div className="menu-intro" aria-hidden="true"><span>EXPLORE / SVIAT</span><i>✳</i></div>
         <TransitionLink
           onClick={() => setOpen(false)}
           href={sectionLink("/#work")}
@@ -79,6 +92,7 @@ export default function Header() {
         >
           {h.navAbout}
         </TransitionLink>
+        <div className="menu-foot" aria-hidden="true">THOUGHTFULLY BUILT.<span>WORDPRESS · REACT · CREATIVE DEVELOPMENT</span></div>
       </nav>
       <TransitionLink
         className="header-contact"
