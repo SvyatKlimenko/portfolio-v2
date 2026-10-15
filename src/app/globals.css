@@ -30,3 +30,10 @@
 @media(max-width:1000px){.hero-grid{min-height:570px}.hero h1{font-size:65px}.scene-wrap{height:490px}.sculpture-controls button{padding:9px;font-size:10px}}
 @media(max-width:700px){:root{--gutter:6%}.hero-grid{min-height:0}.hero h1{font-size:clamp(49px,10.8vw,74px)}.scene-wrap{height:410px;margin:0 -5%}.scene-wrap .sculpture-title{top:14%;font-size:10px}.scene-note{font-size:7px}.hero-figure{font-size:7px}.sculpture-title{font-size:12px}.sculpture-title span{font-size:7px}.art-caption{font-size:6px;max-width:68%}.sculpture-controls{bottom:10%}.project-art.large{aspect-ratio:1.2}.project-grid{gap:40px}.section-shell{padding-top:55px;padding-bottom:55px}}
 @media(prefers-reduced-motion:reduce){.hero-copy,.hero-actions,.project-card,.asterisk{animation:none!important;transform:none;opacity:1}}
+/* Larger exhibition windows give the detailed objects room to breathe. */
+.project-art{aspect-ratio:1.18;background-image:radial-gradient(ellipse at 48% 40%,#ffffff80,transparent 68%)}
+.project-art.large{aspect-ratio:1.8}.sculpture-controls{bottom:7%}.sculpture-title{top:5%}.scene-wrap{background:radial-gradient(ellipse at 55% 52%,#e3d5c780,transparent 65%)}
+.scene-wrap:before{content:'';position:absolute;inset:10% 1%;border:1px solid #d8d8cf70;border-radius:50%;transform:rotate(-20deg);pointer-events:none}
+.hero-figure{bottom:0}.scene-wrap .sculpture-title{top:13%}.project-image{border-radius:14px}.project-open{transition:background .3s,transform .5s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:1001px){.hero-grid{grid-template-columns:.95fr 1.05fr}.scene-wrap{margin-left:-5%;margin-right:-5%}.scene-wrap .sculpture-controls{bottom:6%}}
+@media(max-width:700px){.scene-wrap{height:470px;margin-left:-7%;margin-right:-7%}.project-art{aspect-ratio:1}.project-art.large{aspect-ratio:1}.sculpture-controls button{min-height:40px;min-width:38px}.scene-wrap .sculpture-title{top:10%}.scene-note{top:3%}}
