@@ -18,7 +18,7 @@ try{
  $first=json_decode(file_get_contents(SVIAT_PUBLISH_DIR.'/pending.json'),true);
  wp_update_post(array('ID'=>$id,'post_title'=>'Updated fixture'));sviat_flush_publication();
  $next=json_decode(file_get_contents(SVIAT_PUBLISH_DIR.'/pending.json'),true);
- pub_check($first['id']!==$next['id'],'Update replaces queued request');
+ pub_check($first['id']===$next['id'],'Update coalesces into existing queued request');
  unlink(SVIAT_PUBLISH_DIR.'/pending.json');
  wp_update_post(array('ID'=>$id,'post_status'=>'draft'));sviat_flush_publication();
  pub_check(file_exists(SVIAT_PUBLISH_DIR.'/pending.json'),'Unpublish queues removal');
