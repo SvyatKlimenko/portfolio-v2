@@ -10,9 +10,17 @@ export default function Header() {
   const sectionLink = (url: string) =>
     inHomePreview && url.startsWith("/#") ? url.slice(1) : url;
   const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const navigation = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const breakpoint = matchMedia('(max-width:700px)');
+    const sync = () => { setMobile(breakpoint.matches); setOpen(false); };
+    sync();
+    breakpoint.addEventListener('change', sync);
+    return () => breakpoint.removeEventListener('change', sync);
+  }, []);
   useEffect(() => {
     if (!open) return;
     // The disclosure sits after its links visually; move keyboard users into it.
@@ -51,6 +59,7 @@ export default function Header() {
         id="main-navigation"
         aria-label="Main navigation"
         className={open ? "open" : ""}
+        inert={mobile && !open}
       >
         <TransitionLink
           onClick={() => setOpen(false)}
@@ -90,7 +99,7 @@ export default function Header() {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {open ? h.navClose : h.navMenu} <span aria-hidden="true">{open ? "−" : "+"}</span>
+        <span className="menu-glyph" aria-hidden="true"><i /><i /></span>
       </button>
     </header>
   );
