@@ -1,0 +1,115 @@
+{
+  "heroAvailability": "AVAILABLE FOR REMOTE WORK",
+  "heroLocation": "BASED IN ALBANIA · WORKING EVERYWHERE",
+  "heroEyebrow": "SVIATOSLAV KLYMENKO / WEB DEVELOPER",
+  "heroHeading": "Thoughtfully\nbuilt",
+  "heroAccent": "Made to work.",
+  "heroDescription": "I build websites that feel good to use.\nWordPress, React & the details in between.",
+  "heroButton": "Explore my work",
+  "heroButtonUrl": "#work",
+  "heroResumeLabel": "Download CV",
+  "heroBaseline": "COMMERCIAL WEBSITES SINCE 2020",
+  "heroBaselineRight": "DEVELOPMENT WITH A DESIGNER’S EYE",
+  "heroScroll": "SCROLL TO EXPLORE",
+  "heroSceneNote": "SMALL COMPONENTS.\nTHOUGHTFUL CONNECTIONS.",
+  "heroFigure": "FIG. 01 / BUILT FROM THE INSIDE OUT",
+  "workEyebrow": "SELECTED WORK",
+  "workDescription": "A few things I’ve helped\nbring to the web.",
+  "workHeading": "Good work.",
+  "workAccent": "Real projects.",
+  "approachEyebrow": "HOW I CAN HELP",
+  "approachHeading": "The nice-looking part.",
+  "approachAccent": "And everything behind it.",
+  "approachNoteLabel": "THE APPROACH",
+  "approachNote": "Understand the content. Build the right components.\nRefine the experience, all the way to production.",
+  "aboutEyebrow": "THE PERSON BEHIND THE PIXELS",
+  "aboutHeading": "Hi, I’m Sviat",
+  "aboutLead": "A developer who enjoys\nboth sides of the screen.",
+  "aboutBody": "I’ve been building commercial websites since 2020, working across agency and product teams. I care about how a website feels to its visitors, and how it works for the people managing it.",
+  "aboutCurrent": "Today, I work on seven SaaS websites at iTrinity — from React-based content blocks to CMS migrations and frontend performance.",
+  "aboutResumeLabel": "The full story, in my CV",
+  "aboutCoordinates": "40°28′ N\n19°29′ E",
+  "aboutLocation": "VLORË, ALBANIA\nOPEN TO REMOTE OPPORTUNITIES",
+  "aboutExperienceLabel": "RECENT CHAPTERS",
+  "aboutExperiencePeriod": "2020 — NOW",
+  "contactEyebrow": "NEXT CHAPTER",
+  "contactAvailability": "LET’S MAKE SOMETHING GOOD",
+  "contactHeading": "Your next project.",
+  "contactAccent": "Our next conversation.",
+  "contactEmail": "sviat.klymenko@gmail.com",
+  "contactResumeLabel": "Résumé",
+  "navBrand": "sviat",
+  "navWork": "Selected work",
+  "navApproach": "Approach",
+  "navAbout": "About me",
+  "navContact": "Let’s talk",
+  "navContactUrl": "/#contact",
+  "navMenu": "Menu",
+  "navClose": "Close",
+  "footerNote": "Independent thinking. Thoughtful development.",
+  "footerName": "Sviatoslav Klymenko",
+  "footerTop": "Back to top",
+  "skipLabel": "Skip to content",
+  "resumeUrl": "/resume.pdf",
+  "resumeId": 0,
+  "capabilities": [
+    {
+      "title": "WordPress, made yours.",
+      "body": "Custom themes, PHP plugins, React-powered Gutenberg blocks and WPML translation workflows.",
+      "stack": "WordPress / PHP / Gutenberg / WPML"
+    },
+    {
+      "title": "Interfaces with intent.",
+      "body": "Responsive interfaces and content-led experiences, built around the people who use them.",
+      "stack": "React / Next.js / TypeScript / Astro"
+    },
+    {
+      "title": "All the moving parts.",
+      "body": "CMS integrations, frontend performance and deployment workflows that keep websites moving.",
+      "stack": "Node.js / Payload CMS / Cloudflare"
+    }
+  ],
+  "experience": [
+    {
+      "year": "2025 — NOW",
+      "name": "iTrinity",
+      "role": "Web Developer"
+    },
+    {
+      "year": "2024 — 2025",
+      "name": "PlanetVPN",
+      "role": "Frontend Developer"
+    },
+    {
+      "year": "2024",
+      "name": "BinarGear",
+      "role": "WordPress Developer"
+    },
+    {
+      "year": "2023 — 2024",
+      "name": "Qubstudio",
+      "role": "Frontend / WordPress Developer"
+    },
+    {
+      "year": "2020 — 2023",
+      "name": "Earlier chapters",
+      "role": "Bambuk · Paspartoo · PineDev"
+    }
+  ],
+  "socials": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/SvyatKlim"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/sviatoslavklymenko"
+    }
+  ],
+  "featuredProjects": [
+    "fib-bank",
+    "qubstudio",
+    "saas-platforms",
+    "ambiq"
+  ]
+}

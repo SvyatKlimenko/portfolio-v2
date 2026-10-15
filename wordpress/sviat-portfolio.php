@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Sviat Portfolio Content
  * Description: Structured case editing, revisions and a private headless preview workflow.
- * Version: 2.0.0
+ * Version: 2.1.0
  */
 if (!defined('ABSPATH')) exit;
 
@@ -158,7 +158,7 @@ function sviat_studio_page(){
     usort($posts,function($a,$b){return ((int)get_post_meta($a->ID,'_sviat_order',true)<=>(int)get_post_meta($b->ID,'_sviat_order',true))?:($a->ID<=>$b->ID);});
     echo '<div class="wrap sviat-studio"><div class="sv-hero"><span class="sv-eyebrow">SVIAT / CONTENT STUDIO</span><h1>A home for your work.</h1><p>Write the story. Preview the experience. Prepare it for the website.</p><a class="button button-primary" href="'.esc_url(admin_url('post-new.php?post_type=sviat_project')).'">Create a case study</a></div><div class="sv-workflow"><div><b>01 · Edit</b><p>Structured content, draft saves and version history.</p></div><div><b>02 · Preview</b><p>Check current edits in the real website layout before saving.</p></div><div><b>03 · Prepare for release</b><p>Publishing makes content available to the API. The hosted website needs a separate build and deployment.</p></div></div><h2>Your case studies</h2><div class="sv-project-grid">';
     foreach($posts as $p){$meta=sviat_current_meta($p->ID);$scene=$meta['_sviat_color']?:'mint';$errors=sviat_project_errors($p->post_title,$p->post_name,$meta);echo '<a class="sv-project" href="'.esc_url(get_edit_post_link($p->ID)).'"><span class="sv-project-art sv-scene-'.esc_attr($scene).'"><span>✳</span>'.esc_html(sviat_scenes()[$scene]??'Scene').'</span><span class="sv-project-copy"><small>'.esc_html(get_post_status_object($p->post_status)->label).' · '.esc_html($errors?count($errors).' checks remaining':'Ready for site build').'</small><h3>'.esc_html($p->post_title?:'Untitled case study').'</h3><p>'.esc_html(wp_trim_words($meta['_sviat_intro'],20)).'</p><b>Edit case study →</b></span></a>';}
-    echo '</div><div class="sv-note"><h2>What is editable here?</h2><p>Case content, technology lists, 3D scene presets, ordering and search/social metadata. Homepage copy, navigation, résumé and global contact details are still managed in the website code. The 3D scenes are designed presets, not a free-form scene builder.</p><p><strong>Website deployment status: not connected.</strong> A WordPress save is not confirmation that the hosted site has changed.</p></div></div>';
+    echo '</div><div class="sv-note"><h2>What is editable here?</h2><p>Case content, technology lists, 3D scene presets, ordering and search/social metadata. Homepage copy, navigation, contacts and résumé are editable in Pages → Home or Portfolio → Homepage. The 3D scenes are designed presets, not a free-form scene builder.</p><p><strong>Website deployment status: not connected.</strong> A WordPress save is not confirmation that the hosted site has changed.</p></div></div>';
 }
 function sviat_connection_page(){
     if(!current_user_can('manage_options'))return;
@@ -181,3 +181,5 @@ add_action('admin_post_sviat_preview',function(){
     $origin=wp_parse_url($front,PHP_URL_SCHEME).'://'.wp_parse_url($front,PHP_URL_HOST).(wp_parse_url($front,PHP_URL_PORT)?':'.wp_parse_url($front,PHP_URL_PORT):'');
     echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Private case preview</title></head><body style="margin:0"><iframe id="preview" title="Private case preview" style="border:0;width:100%;height:100vh" src="'.esc_url($front.'/preview/').'"></iframe><script>const frame=document.getElementById("preview"),origin='.wp_json_encode($origin).',project='.wp_json_encode($data,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';window.addEventListener("message",event=>{if(event.origin===origin&&event.source===frame.contentWindow&&event.data?.type==="sviat-preview-ready")frame.contentWindow.postMessage({type:"sviat-preview-data",project},origin)});</script></body></html>';exit;
 });
+
+require_once __DIR__.'/home.php';

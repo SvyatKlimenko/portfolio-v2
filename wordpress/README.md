@@ -49,7 +49,7 @@ Primary references:
 
 ## Scope and acceptance checks
 
-This phase concerns project editing, Studio navigation, connection settings and editor preview. Homepage sections and general site-content settings are **future scope**, not implemented features of this phase. Connection settings must not be presented as a complete site-settings editor.
+This phase concerns project editing, Studio navigation, connection settings and editor preview. The homepage is now editable through Pages → Home (also linked under Portfolio → Homepage). Its native page revisions include the complete structured content object. Website connection remains preview configuration, not a deployment controller.
 
 Before considering the redesign complete, verify field save/reload, autosave recovery, metadata revision restoration, keyboard operation, validation without lost input, repeatable-row editing, preview message origin/source rejection, and anonymous inability to retrieve drafts. Verify that a CMS save never claims a production deployment occurred. Keep credentials and local runtime data outside source control.
 
@@ -62,3 +62,18 @@ Before considering the redesign complete, verify field save/reload, autosave rec
 - `editor-compat.js` is a narrowly scoped embedded-browser fallback for an empty WordPress blob iframe. It loads the original same-origin document through `srcdoc`, leaves healthy frames alone and clears the fallback if WordPress changes its source. It is not a required headless WordPress pattern.
 
 Run the PHP suite inside the demo using `docker compose -p sviat-portfolio-demo -f .sites-runtime/cms/compose.yaml exec -T wordpress php /var/www/html/wp-content/plugins/sviat-portfolio/tests/editor-workflow.php`. Fixtures are isolated and cleaned by the suite. Never rerun the original demo seed against editorial changes.
+
+
+## Homepage editor (15 October 2026)
+
+The first administrator visit creates a single Home page initialized from `home-defaults.json`; subsequent visits never overwrite edited content. Existing WordPress pages are left alone. The fixed `sviat/home-editor` block edits registered `_sviat_home` metadata through native WordPress saves, autosaves and revisions.
+
+Editable sections cover hero copy and calls to action, selected case slugs and order, capabilities, about copy, experience rows, contact email, social links, navigation/footer labels, and one shared PDF résumé. Case content remains under Portfolio. Only published cases are offered for selection. Removing a selection does not delete the case. Archived/unpublished cases are omitted by the frontend.
+
+`/sviat/v1/home` returns the published Home page only. The shared `HomeView` renders both the public route and `/preview/home/`; existing classes, Three.js components and transitions are retained. Private preview sends the current unsaved snapshot and published case records to the exact configured frontend origin. The receiver checks both parent window and CMS origin, validates bounded content and never writes drafts to storage.
+
+PDFs are selected using the native Media Library, restricted to `application/pdf`. The saved attachment ID and URL must match. All three résumé links use the same value; “Use original résumé” restores `/resume.pdf`. Uploaded PDFs must be reachable from the CMS host when deploying a public site; localhost media is for the local demo.
+
+Verification: 27 homepage integration checks and the existing 51 case checks pass. Coverage includes full object save/restore, autosave isolation, published-only API access, invalid URLs and email, and PDF attachment/URL validation. Browser checks confirmed unsaved heading and reordered cases in desktop/mobile preview while the public API retained its original values. Webpack production build and TypeScript pass.
+
+To run the local homepage suite, first copy `public/resume.pdf` to `.sites-runtime/cms/home-test-resume.pdf`, then run `docker compose -p sviat-portfolio-demo -f .sites-runtime/cms/compose.yaml exec -T wordpress php /var/www/html/wp-content/plugins/sviat-portfolio/tests/home-workflow.php`. It temporarily points the homepage option at an isolated fixture and restores it in `finally`; run it without concurrent editorial saves. The suite deletes only its own test users, posts and uploaded PDF.

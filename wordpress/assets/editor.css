@@ -498,3 +498,63 @@
 .sv-section:has(#sv-order) .sv-field {
   margin-top: 22px;
 }
+.sv-home-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 24px;
+}
+.sv-home-rows {
+  margin-top: 28px;
+}
+.sv-home-row {
+  border: 1px solid #dce3dc;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 0 0 20px;
+}
+.sv-home-row legend {
+  font: 600 13px Arial;
+}
+.sv-home-row > .sv-row-actions {
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+.sv-home-case {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #dce3dc;
+  padding: 12px 0;
+  font-size: 15px;
+}
+.sv-home-rows > label {
+  display: block;
+  font: 600 13px Arial;
+  margin: 20px 0 8px;
+}
+.sv-home-rows select {
+  width: 100%;
+  min-height: 44px;
+}
+.sv-home-resume {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 14px;
+}
+.sv-home-resume p {
+  width: 100%;
+}
+.sv-home-editor .sv-fields:empty {
+  display: none;
+}
+.sv-home-editor input:disabled {
+  opacity: 0.7;
+}
+.editor-styles-wrapper:has(.sv-home-editor) .editor-post-title {
+  max-width: 1052px !important;
+  margin: 32px auto 12px !important;
+  padding: 0 24px;
+}
