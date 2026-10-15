@@ -63,7 +63,7 @@ export default function HomeView({
                 target="_blank"
                 rel="noreferrer"
               >
-                {h.heroResumeLabel}{" "}
+                <span className="resume-label-full">{h.heroResumeLabel}</span><span className="resume-label-short" aria-hidden="true">CV</span>{" "}
                 <span>
                   <Arrow direction="down" />
                 </span>

@@ -208,9 +208,9 @@ html{scrollbar-gutter:stable}
 .location-mark{display:grid;grid-template-columns:auto 64px minmax(0,1fr);gap:20px;align-items:center}
 .location-mark>span:first-child{white-space:nowrap;font-size:11px;letter-spacing:.04em}
 .dev-mark{width:64px;height:64px;position:relative;border:1px solid #87917b;border-radius:18px;display:grid;place-items:center;background:#f5f3ed66;color:#52634a}
-.dev-mark span{position:absolute;font-family:monospace;font-size:25px;font-weight:600;opacity:0;animation:dev-symbol 9s infinite}
+.dev-mark span{position:absolute;font-family:monospace;font-size:25px;font-weight:600;opacity:1;visibility:hidden;animation:dev-symbol 9s infinite}
 .dev-mark span:nth-child(2){animation-delay:3s}.dev-mark span:nth-child(3){animation-delay:6s}
-@keyframes dev-symbol{0%{opacity:0;transform:translateY(7px) rotate(-12deg)}8%,25%{opacity:1;transform:translateY(0) rotate(0)}33%,100%{opacity:0;transform:translateY(-7px) rotate(12deg)}}
+@keyframes dev-symbol{0%{visibility:visible;transform:translateY(7px) rotate(-12deg)}8%,25%{visibility:visible;transform:translateY(0) rotate(0)}33%,100%{visibility:hidden;transform:translateY(-7px) rotate(12deg)}}
 @media(max-width:700px){
  :root{--space-section:48px;--space-group:24px;--space-item:12px}
  .hero-baseline{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:20px;padding-block:20px;line-height:1.5}
@@ -244,4 +244,20 @@ html{scrollbar-gutter:stable}
  .footer>span:last-of-type{text-align:right;line-height:1.5}
  .footer>a:last-child{grid-column:2;justify-self:end;margin:0;min-height:32px}
 }
-@media(prefers-reduced-motion:reduce){.dev-mark span{animation:none!important}.dev-mark span:first-child{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dev-mark span{animation:none!important}.dev-mark span:first-child{opacity:1;visibility:visible;transform:none}}
+
+/* Keep the primary action and resume together without a full-width button. */
+.hero-actions .resume-label-short{display:none}
+.hero-actions>.text-link{border:1px solid var(--line);border-radius:999px;padding:14px 18px;min-height:48px;white-space:nowrap;transition:background .2s,border-color .2s}
+.hero-actions>.text-link:hover{background:#e8ece3;border-color:#9bA391}
+@media(max-width:700px){
+ .hero-actions{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px}
+ .hero-actions>.button,.hero-actions>.text-link{font-size:14px;min-height:48px;padding:13px 14px;gap:8px;white-space:nowrap;flex:0 0 auto}
+ .hero-actions>.text-link{align-self:auto}
+ .hero-actions .arrow-icon{width:14px;height:14px}
+}
+@media(max-width:380px){.hero-actions .resume-label-full{display:none}.hero-actions .resume-label-short{display:inline}}
+
+@media(min-width:701px) and (max-width:1000px){.hero-actions{gap:10px;flex-wrap:nowrap}.hero-actions>.button,.hero-actions>.text-link{font-size:14px;padding:13px 14px;gap:8px;min-height:48px;white-space:nowrap}}
+@media(min-width:701px) and (max-width:850px){.hero-actions .resume-label-full{display:none}.hero-actions .resume-label-short{display:inline}}
+.hero-actions>.text-link:hover .resume-label-full,.hero-actions>.text-link:hover .resume-label-short{transform:none}
