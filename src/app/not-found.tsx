@@ -1,1 +1,2 @@
-export default function NotFound(){return <main id="main" className="section-shell not-found"><p className="eyebrow">404 / A SMALL DETOUR</p><h1>Nothing here.<br/>Good work ahead.</h1><a className="button dark" href="/">Back to the portfolio ↗</a></main>}
+import TransitionLink from '@/components/PageTransitions';
+export default function NotFound(){return <main id="main" className="section-shell not-found"><p className="eyebrow">404 / A SMALL DETOUR</p><h1>Nothing here.<br/>Good work ahead.</h1><TransitionLink className="button dark" href="/">Back to the portfolio ↗</TransitionLink></main>}

@@ -5,14 +5,15 @@ import type * as Three from 'three';
 const names:Record<string,string>={hero:'A website, in pieces',mint:'Banking, in layers',peach:'A studio in motion',lavender:'A connected content system',blue:'Inside the technology'};
 export default function Sculpture({kind}:{kind:string}){
  const host=useRef<HTMLDivElement>(null), state=useRef({spread:false,paused:false,turn:0});
- const [ready,setReady]=useState(false),[spread,setSpread]=useState(false),[paused,setPaused]=useState(false);
+ const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[spread,setSpread]=useState(false),[paused,setPaused]=useState(false);
  useEffect(()=>{state.current.spread=spread;state.current.paused=paused},[spread,paused]);
  useEffect(()=>{
+  setReady(false);setFailed(false);setSpread(false);setPaused(false);state.current={spread:false,paused:false,turn:0};
   const el=host.current!;let disposed=false,started=false,cleanup=()=>{};
   const boot=async()=>{
    if(started)return;started=true;
    const T=await import('three');if(disposed)return;
-   let renderer:Three.WebGLRenderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{return}
+   let renderer:Three.WebGLRenderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setFailed(true);return}
    renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
    el.appendChild(renderer.domElement);renderer.domElement.setAttribute('aria-hidden','true');
    const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,1,.5,40);camera.position.z=kind==='hero'?10.8:10.4;
@@ -116,7 +117,7 @@ export default function Sculpture({kind}:{kind:string}){
     let safeZ=z;for(const {world:p} of fitPoints){const x=p.x-camera.position.x,y=p.y-camera.position.y;safeZ=Math.max(safeZ,p.z+x/(tx*(x>=0?right:left)),p.z+y/(ty*(y>=0?top:bottomLimit)))}
     camera.position.z=Math.max(safeZ,T.MathUtils.lerp(camera.position.z,z,blend));
    }
-   let visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=0,dirty=true,previousTurn=state.current.turn,previousSpread=state.current.spread,previousReduced=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
+   let visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=1.6,dirty=true,previousTurn=state.current.turn,previousSpread=state.current.spread,previousReduced=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
    const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;const controls=el.parentElement?.querySelector('.sculpture-controls')?.getBoundingClientRect();const hostRect=el.getBoundingClientRect();bottomLimit=controls?1-2*(controls.top-hostRect.top-14)/h:-.65;renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(6000000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;baseDistance=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.position.z=baseDistance;camera.updateProjectionMatrix();fitCamera(true)};const ro=new ResizeObserver(resize);ro.observe(el);resize();
    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});io.observe(el);
    const move=(e:PointerEvent)=>{const r=el.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;if(drag){state.current.turn+=(e.clientX-prev)*.008;prev=e.clientX}};
@@ -143,13 +144,13 @@ export default function Sculpture({kind}:{kind:string}){
     const intro=moving?Math.max(0,1-time/1.6):0;
     const ry=-.32+state.current.turn+(moving?px*.55+scroll*.45+intro*.6:0),rx=.12+(moving?py*.25+scroll*.2:0);
     group.rotation.y+=(ry-group.rotation.y)*(motion.matches?1:.065);group.rotation.x+=(rx-group.rotation.x)*(motion.matches?1:.065);group.rotation.z=-.09+Math.sin(time*.5)*.025;group.position.y=Math.sin(time*.8)*.08-intro*.45;group.scale.setScalar(1-intro*.18);orbit.rotation.z=time*.055;orbit.rotation.y=Math.sin(time*.2)*.15;fitCamera(motion.matches);renderer.render(scene,camera)};
-   frame=requestAnimationFrame(tick);setReady(true);
+   group.rotation.set(.12,-.32,-.09);fitCamera(true);renderer.render(scene,camera);setReady(true);frame=requestAnimationFrame(tick);
    cleanup=()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',down);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('pointerleave',leave);geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());[...mats,...extras].forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()};
   };
-  const lazy=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazy.disconnect();boot().catch(()=>setReady(false))}},{rootMargin:'200px'});lazy.observe(el);
+  const lazy=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazy.disconnect();boot().catch(()=>setFailed(true))}},{rootMargin:'800px'});lazy.observe(el);
   return()=>{disposed=true;lazy.disconnect();cleanup()};
  },[kind]);
- return <div className={`sculpture ${ready?'is-ready':''}`}><div className="sculpture-fallback" aria-hidden="true"><div/><div/><div/></div><div className="sculpture-canvas" ref={host} role="img" aria-label={names[kind]}/><div className="sculpture-title">{names[kind]}<span>{ready?'DRAG TO ROTATE · OR USE CONTROLS':'3D PROJECT STUDY'}</span></div>{ready&&<div className="sculpture-controls"><button aria-pressed={spread} onClick={()=>setSpread(!spread)}>{spread?'Assemble −':'Explore layers +'}</button><button aria-label={`Rotate ${names[kind]}`} onClick={()=>{state.current.turn+=Math.PI/4}}>↻</button><button aria-label={paused?'Resume motion':'Pause motion'} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'▶':'Ⅱ'}</button></div>}</div>
+ return <div className={`sculpture ${ready?'is-ready':''}`}>{!ready&&<div className="sculpture-loading" role="status"><span className={failed?"":"loading-orbit"}/><span>{failed?"3D preview unavailable on this device":"Preparing the scene"}</span></div>}<div className="sculpture-canvas" ref={host} role="img" aria-label={names[kind]}/><div className="sculpture-title">{names[kind]}<span>{ready?'DRAG TO ROTATE · OR USE CONTROLS':'3D PROJECT STUDY'}</span></div>{ready&&<div className="sculpture-controls"><button aria-pressed={spread} onClick={()=>setSpread(!spread)}>{spread?'Assemble −':'Explore layers +'}</button><button aria-label={`Rotate ${names[kind]}`} onClick={()=>{state.current.turn+=Math.PI/4}}>↻</button><button aria-label={paused?'Resume motion':'Pause motion'} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'▶':'Ⅱ'}</button></div>}</div>
 }
 
 
