@@ -54,6 +54,18 @@ export default function Sculpture({kind}:{kind:string}){
     }
     const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false});extras.push(mat);const geo=new T.PlaneGeometry(w,h);geometries.push(geo);return attach(new T.Mesh(geo,mat),owner,x,y);
    }
+   // Compact interface tiles add a second level of detail to the project studies.
+   // Their artwork travels with its supporting surface when layers separate.
+   function tile(title:string,subtitle:string,rows:string[],w:number,h:number,x:number,y:number,z:number,dx:number,dy:number,dz:number,dark=false){
+    const owner=box(w,h,.12,dark?3:0,x,y,z,dx,dy,dz) as Three.Mesh;
+    const c=document.createElement('canvas');c.width=1200;c.height=Math.round(1200*h/w);const a=c.getContext('2d')!,W=c.width,H=c.height;
+    a.fillStyle=dark?'#253b37':'#faf8f0';a.fillRect(0,0,W,H);
+    const ink=dark?'#f4f6eb':'#243b30',muted=dark?'#adcbb9':'#52675c';
+    a.fillStyle=muted;a.font='600 44px Arial';a.fillText(subtitle,65,88);
+    a.fillStyle=ink;a.font='600 79px Arial';a.fillText(title,65,195);
+    rows.forEach((row,i)=>{const yy=285+i*(H-405)/Math.max(1,rows.length-1);a.fillStyle=dark?'#3e6251':'#dce5db';a.beginPath();a.roundRect(65,yy-35,48,48,12);a.fill();a.fillStyle=ink;a.font='500 43px Arial';a.fillText(row,145,yy);a.strokeStyle=dark?'#476454':'#dce3d9';a.beginPath();a.moveTo(145,yy+27);a.lineTo(W-65,yy+27);a.stroke();a.fillStyle=dark?'#527461':'#d8e3d8';a.beginPath();a.roundRect(145,yy+48,W*.43,14,7);a.fill();a.beginPath();a.roundRect(145,yy+76,W*.28,12,6);a.fill();a.fillStyle=dark?'#aed1b4':'#789d83';a.beginPath();a.arc(W-85,yy-10,12,0,Math.PI*2);a.fill()});
+    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false});extras.push(mat);const geo=new T.PlaneGeometry(w-.08,h-.08);geometries.push(geo);attach(new T.Mesh(geo,mat),owner,x,y);return owner;
+   }
    if(kind==='hero'){
     box(4.25,2.95,.25,3,0,.1,-.35,0,0,-.8);const display=box(4.13,2.83,.1,0,0,.1,-.17,0,0,-.8) as Three.Mesh;screen(3.98,2.65,0,.1,0,'hero',display);
     const code=box(1.65,2.25,.2,3,-1.75,-.55,.7,-.65,-.2,1.1) as Three.Mesh;screen(1.5,2.05,-1.75,-.55,0,'code',code);
@@ -66,6 +78,9 @@ export default function Sculpture({kind}:{kind:string}){
     box(.4,.3,.04,0,-1.5,-.65,.83,-.6,-.3,1.3);for(let i=0;i<5;i++)box(.025,.22,.012,3,-1.64+i*.07,-.65,.87,-.6,-.3,1.3);
     const contactless=ring(.12,.016,0,.25,-.58,.85);parts.find(p=>p.mesh===contactless)!.dir.set(-.6,-.3,1.3);
     box(.45,.055,.03,3,.7,1.66,-.13,.45,.2,-.4);
+    tile('Everyday payments','01 / PERSONAL',['Send & receive','Cards & accounts','Payment history'],1.75,1.65,-1.35,1.05,-.05,-.22,.18,.25);
+    tile('Transfer complete','02 / CONNECTED',['Account → Account','Payment confirmed'],1.8,1.05,1.45,-1.32,.55,.16,-.08,.65,true);
+    const secure=box(1.38,.42,.12,0,1.45,1.7,.1,.12,.12,.45) as Three.Mesh;label('SECURE ACCESS',1.18,.13,1.45,1.7,0,'#31503c',secure);
    }else if(kind==='peach'){
     const desktop=box(3.8,2.65,.2,0,0,0,-.2,0,0,-.5) as Three.Mesh;screen(3.6,2.4,0,0,0,'studio',desktop);
     for(let i=0;i<3;i++){const g=new T.CapsuleGeometry(.23,.65,8,24);geometries.push(g);const mesh=part(new T.Mesh(g,mats[i]),-.4+i*.62,-.65,.48,i*.35-.35,-.3,1+i*.2);mesh.rotation.z=-.5}ring(.32,.12,1,1.8,1.25,.4);
@@ -73,6 +88,9 @@ export default function Sculpture({kind}:{kind:string}){
    }else if(kind==='lavender'){
     const panel=box(3.6,2.6,.18,0,0,0,-.5,0,0,-.7) as Three.Mesh;screen(3.4,2.4,0,0,0,'cms',panel);
     const badge=box(1.3,.8,.15,0,1.3,-1,.8,.5,-.4,1.2) as Three.Mesh;label('PUBLISHED',1,.17,1.3,-.8,0,'#203a2d',badge);label('ALL SYSTEMS READY',1,.075,1.3,-1.29,0,'#31503c',badge);for(let i=0;i<5;i++)box(.12,.12+i*.06,.04,2,.9+i*.2,-1.1,.94,.5,-.4,1.2);ring(.28,.09,1,1.9,1.1,.5);
+    tile('Content library','01 / STRUCTURE',['Landing pages','Reusable sections','Shared components'],1.6,1.65,-1.65,.35,.65,-.25,.12,.65);
+    tile('Translation sync','02 / LOCALIZATION',['EN → DE → FR','One shared workflow'],1.95,1.05,-.65,-1.32,.9,-.18,-.08,.75,true);
+    tile('API delivery','03 / CONNECTED',['Content → Website','Ready to publish'],1.55,1.05,.6,1.38,.3,.1,.16,.4);
    }else{
     box(3.1,3.1,.18,2,0,0,-.5,0,0,-.6);box(2.15,2.15,.28,3,0,0,-.1,0,0,.4);const cap=box(1.8,1.8,.12,0,0,0,.18,0,0,1) as Three.Mesh;label('ambiq',1.4,.42,0,.2,0,'#303b36',cap);label('LESS POWER',1.3,.19,0,-.35,0,'#303b36',cap);label('APOLLO / ULTRA LOW POWER',1.55,.1,0,-.65,0,'#303b36',cap);label('ARM  /  MCU',.9,.09,0,.66,0,'#31503c',cap);
     for(let i=0;i<8;i++)for(const side of [-1,1]){box(.12,.36,.12,0,-.98+i*.28,side*1.35,-.27,0,side*.3,0);box(.36,.12,.12,0,side*1.35,-.98+i*.28,-.27,side*.3,0,0)}
