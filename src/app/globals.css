@@ -157,6 +157,16 @@ a:focus-visible,button:focus-visible{outline:3px solid #304c40;outline-offset:4p
 /* Full-screen mobile navigation shares the transition curtain palette and easing. */
 html{scrollbar-gutter:stable}
 .site-header{position:sticky;top:0;z-index:100;background:var(--paper)}
+@media(min-width:701px){
+ .site-header{transition:height .25s ease}
+ .site-header.is-compact{height:72px}
+ .site-header.is-compact .wordmark{font-size:32px}
+ .site-header.is-compact .header-contact{min-height:44px;padding:10px 18px;line-height:1.2}
+ .site-header .wordmark{transition:font-size .25s ease}
+}
+@media(min-width:701px) and (prefers-reduced-motion:reduce){
+ .site-header,.site-header .wordmark{transition:none}
+}
 .menu-intro,.menu-foot,.control-label{display:none}
 @media(max-width:700px){
  html{scroll-padding-top:96px}

@@ -11,6 +11,18 @@ export default function Header() {
     inHomePreview && url.startsWith("/#") ? url.slice(1) : url;
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(false);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      setCompact(previous => window.scrollY > (previous ? 64 : 140));
+    };
+    const scroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', scroll, { passive: true });
+    return () => { window.removeEventListener('scroll', scroll); cancelAnimationFrame(frame); };
+  }, []);
   const toggle = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
   const navigation = useRef<HTMLElement>(null);
@@ -54,7 +66,7 @@ export default function Header() {
     };
   }, [open]);
   return (
-    <header ref={header} className={`site-header ${open ? "menu-is-open" : ""}`} onBlur={(e) => {
+    <header ref={header} className={`site-header ${compact ? "is-compact" : ""} ${open ? "menu-is-open" : ""}`} onBlur={(e) => {
       if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
     }}>
       <TransitionLink
