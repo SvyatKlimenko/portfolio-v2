@@ -2,7 +2,7 @@ import defaults from "../../wordpress/home-defaults.json";
 export type HomeContent = typeof defaults;
 export const defaultHome: HomeContent = defaults;
 export function safeHomeLink(value: string) {
-  if (/^[\x00-\x20]|[\x00-\x1f\\]/.test(value)) return false;
+  if (/[\x00-\x20\\]/.test(value)) return false;
   if (/^#[a-z][a-z0-9-]*$/i.test(value)) return true;
   if (value.startsWith("/") && !value.startsWith("//")) return true;
   try {

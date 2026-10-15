@@ -3,7 +3,8 @@ import Link from 'next/link';
 import {usePathname,useRouter} from 'next/navigation';
 import {createContext,useContext,useEffect,useRef,useState,type ComponentProps,type ReactNode} from 'react';
 
-const Navigation=createContext<(href:string)=>void>(()=>{});
+type NavigationOptions={replace?:boolean;scroll?:boolean};
+const Navigation=createContext<((href:string,options:NavigationOptions)=>void)|null>(null);
 const ease='cubic-bezier(.76,0,.24,1)';
 const titles:Record<string,string>={'/':'Selected work','/work/fib-bank/':'FIB Bank','/work/qubstudio/':'Qubstudio','/work/saas-platforms/':'Behind the SaaS','/work/ambiq/':'Ambiq'};
 export function PageTransitions({children}:{children:ReactNode}){
@@ -12,11 +13,13 @@ export function PageTransitions({children}:{children:ReactNode}){
 
  const title=useRef<HTMLSpanElement>(null),star=useRef<HTMLElement>(null);
  const busy=useRef(false),animations=useRef<Animation[]>([]),timer=useRef<ReturnType<typeof setTimeout>|null>(null),initial=useRef(true);
- const cancel=()=>{animations.current.forEach(a=>a.cancel());animations.current=[];if(timer.current)clearTimeout(timer.current)};
+ const cancel=()=>{animations.current.forEach(a=>a.cancel());animations.current=[];if(timer.current){clearTimeout(timer.current);timer.current=null}};
  const play=(element:Element|null,frames:Keyframe[],options:KeyframeAnimationOptions)=>{const a=element?.animate(frames,options);if(a)animations.current.push(a);return a};
  useEffect(()=>{
   const covered=busy.current;cancel();busy.current=false;
   if(initial.current){initial.current=false;return cancel;}
+  const heading=document.querySelector<HTMLElement>('main h1');
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return cancel;
   const main=document.querySelector('main');
   if(covered){
@@ -30,7 +33,7 @@ export function PageTransitions({children}:{children:ReactNode}){
   play(main?.querySelector('h1')??null,[{opacity:0,transform:'translateY(40px)',clipPath:'inset(0 0 100% 0)'},{opacity:1,transform:'translateY(0)',clipPath:'inset(0 0 0% 0)'}],{duration:850,delay:covered?460:100,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
   return cancel;
  },[pathname]);
- const navigate=async(href:string)=>{
+ const navigate=async(href:string,options:NavigationOptions)=>{
   if(busy.current)return;cancel();busy.current=true;
   const url=new URL(href,location.href),path=url.pathname.replace(/\/?$/,'/');setLabel(titles[path]||'Sviat studio');
   play(title.current,[{opacity:0,transform:'translateY(34px)',clipPath:'inset(0 0 100% 0)'},{opacity:1,transform:'translateY(0)',clipPath:'inset(0 0 0% 0)'}],{duration:360,delay:70,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
@@ -40,15 +43,17 @@ export function PageTransitions({children}:{children:ReactNode}){
   try{await cover?.finished}catch{return}
   // Recover if navigation fails; never leave the screen behind the curtain.
   timer.current=setTimeout(()=>{cancel();busy.current=false},6000);
-  router.push(href);
+  if(options.replace)router.replace(href,{scroll:options.scroll});else router.push(href,{scroll:options.scroll});
  };
  return <Navigation.Provider value={navigate}>{children}<div className="page-curtain" ref={curtain} aria-hidden="true"><span className="curtain-kicker">SVIAT / SELECTED WORK</span><span className="curtain-label"><span ref={title}>{label}</span><i ref={star}>✳</i></span><span className="curtain-foot">THOUGHTFULLY BUILT.</span></div></Navigation.Provider>;
 }
 export default function TransitionLink(props:ComponentProps<typeof Link>){
  const navigate=useContext(Navigation);
  return <Link {...props} prefetch={props.target==='_blank'?false:props.prefetch} onNavigate={e=>{
-  props.onNavigate?.(e);const href=String(props.href),url=new URL(href,location.href);
+  let prevented=false;props.onNavigate?.({preventDefault:()=>{prevented=true;e.preventDefault()}});
+  if(prevented||!navigate||typeof props.href!=='string')return;
+  const href=props.href,url=new URL(href,location.href);
   if(url.pathname===location.pathname||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  e.preventDefault();navigate(href);
+  e.preventDefault();navigate(href,{replace:props.replace,scroll:props.scroll});
  }}/>;
 }

@@ -1,0 +1,38 @@
+# Frontend quality check — 2026-10-15
+
+## Scope and changes
+
+Reviewed the homepage and four case studies at 320, 390, 430, 768 and 1024 CSS-pixel widths across representative routes. Fixed small labels, low-contrast text, disproportionate arrows, narrow-screen wrapping and tablet hero spacing. Preserved the established design, content and peach page transition.
+
+Keyboard checks covered mobile menu focus, Escape return, skip-to-main focus and route heading focus. Scene controls were checked with motion paused: expand, rotate and resume. No horizontal overflow was observed in the tested layouts. This is responsive desktop-browser testing, not physical-device or screen-reader certification.
+
+Fonts are self-hosted through Next Font. Scene rendering sleeps when hidden, offscreen or paused; reduced-motion uses on-demand frames. Mobile textures/render resolution are bounded, scene initialization yields between construction stages and shader compilation uses the asynchronous Three API. Decorative canvas content has equivalent project information outside the canvas.
+
+## Final laboratory measurements
+
+Lighthouse mobile defaults, Chrome, local production static export on port 3091. Final runs at 16:35–16:36 UTC; scores vary by machine load. These are not deployed PageSpeed Insights or real-user Core Web Vitals.
+
+| Route | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Home | 81 | 100 | 100 | 100 | 1.2 s | 2.4 s | 690 ms | 0.001 |
+| Behind the SaaS | 83 | 100 | 100 | 100 | 1.2 s | 2.4 s | 570 ms | 0.001 |
+
+The first home run was 68 performance / 96 accessibility, with LCP 4.6 s. Remaining performance cost is primarily Three initialization/render work and hydration. Do not present automated accessibility 100 as full WCAG conformance. Physical iOS/Android testing, screen-reader testing and real-user measurements remain follow-up work.
+
+Raw reports and browser screenshots are local ignored artifacts in `.sites-runtime/audit/`.
+
+## Security and build checks
+
+- Production export and TypeScript passed.
+- 27 content trust-boundary regression checks passed (`node scripts/check-content-security.cjs`).
+- Existing CMS adapter checks passed (`node scripts/check-cms.mjs`).
+- Dependency and production dependency audits reported zero known vulnerabilities at audit time; versions are pinned.
+- CMS project payloads are bounded and allowlisted; unknown fields are discarded before reaching client components.
+- Preview messages require the configured exact origin and parent window. Production build uses an empty `NEXT_PUBLIC_WORDPRESS_ORIGIN`; the local CMS preview remains on the development server.
+- No tracked credentials were found. This was a frontend review, not a penetration test or a production WordPress audit.
+
+## Hosting follow-up
+
+The current Sites audience is owner-only. Anonymous requests return 401; audience settings were preserved. A public portfolio launch requires an explicit access change and a separate anonymous verification.
+
+Security response headers must be verified and set by the host (CSP including frame-ancestors, X-Content-Type-Options and Referrer-Policy). The installed Sites static manifest does not document custom response headers; Next static export cannot execute `headers()`. No speculative `_headers` file or unsupported manifest fields were added. Any future CMS preview CSP must explicitly allow the real CMS origin. Local WordPress remains loopback-only.

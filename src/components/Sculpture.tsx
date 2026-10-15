@@ -4,12 +4,12 @@ import type * as Three from 'three';
 
 const names:Record<string,string>={hero:'A website, in pieces',mint:'Banking, in layers',peach:'A studio in motion',lavender:'A connected content system',blue:'Inside the technology'};
 export default function Sculpture({kind}:{kind:string}){
- const host=useRef<HTMLDivElement>(null), state=useRef({spread:false,paused:false,turn:0});
+ const host=useRef<HTMLDivElement>(null), state=useRef({spread:false,paused:false,turn:0}),wake=useRef(()=>{});
  const [ready,setReady]=useState(false),[failed,setFailed]=useState(false),[spread,setSpread]=useState(false),[paused,setPaused]=useState(false);
- useEffect(()=>{state.current.spread=spread;state.current.paused=paused},[spread,paused]);
+ useEffect(()=>{state.current.spread=spread;state.current.paused=paused;wake.current()},[spread,paused]);
  useEffect(()=>{
   setReady(false);setFailed(false);setSpread(false);setPaused(false);state.current={spread:false,paused:false,turn:0};
-  const el=host.current!;let disposed=false,started=false,cleanup=()=>{};
+  const el=host.current!;const compact=matchMedia('(max-width: 700px)').matches;let disposed=false,started=false,cleanup=()=>{};
   const boot=async()=>{
    if(started)return;started=true;
    const T=await import('three');if(disposed)return;
@@ -22,16 +22,18 @@ export default function Sculpture({kind}:{kind:string}){
    const accent=kind==='mint'?0x789d83:kind==='lavender'?0xa79ac5:kind==='blue'?0x7599ae:0xe79070;
    const mats=[0xf5f1e6,accent,0xadc3c2,0x303b36].map(color=>new T.MeshPhysicalMaterial({color,roughness:.3,metalness:.15,clearcoat:1}));
    const geometries:Three.BufferGeometry[]=[],textures:Three.Texture[]=[],extras:Three.Material[]=[];
+   const releaseResources=()=>{geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());[...mats,...extras].forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()};
+   cleanup=releaseResources;
    const parts:{mesh:Three.Object3D;pos:Three.Vector3;dir:Three.Vector3}[]=[];
    function part(mesh:Three.Object3D,x:number,y:number,z:number,dx=0,dy=0,dz=.8){mesh.position.set(x,y,z);group.add(mesh);parts.push({mesh,pos:mesh.position.clone(),dir:new T.Vector3(dx,dy,dz)});return mesh}
    function box(w:number,h:number,d:number,m:number,x:number,y:number,z:number,dx=0,dy=0,dz=.8){const s=new T.Shape(),r=Math.min(.12,w/3,h/3),a=-w/2,b=-h/2;s.moveTo(a+r,b);s.lineTo(a+w-r,b);s.quadraticCurveTo(a+w,b,a+w,b+r);s.lineTo(a+w,b+h-r);s.quadraticCurveTo(a+w,b+h,a+w-r,b+h);s.lineTo(a+r,b+h);s.quadraticCurveTo(a,b+h,a,b+h-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:Math.min(.04,w*.12,h*.12,d*.2),bevelThickness:Math.min(.04,d*.2),bevelSegments:3,steps:1});g.center();geometries.push(g);return part(new T.Mesh(g,mats[m]),x,y,z,dx,dy,dz)}
-   function label(text:string,w:number,h:number,x:number,y:number,z:number,color='#303b36',owner?:Three.Mesh){const c=document.createElement('canvas');c.width=2048;c.height=Math.max(128,Math.round(2048*h/w));const ctx=c.getContext('2d')!;ctx.fillStyle=color;let fontSize=c.height*.68;ctx.font=`600 ${fontSize}px Arial`;fontSize*=Math.min(1,c.width*.94/ctx.measureText(text).width);ctx.font=`600 ${fontSize}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,c.width/2,c.height/2);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});extras.push(mat);const g=new T.PlaneGeometry(w,h);geometries.push(g);const mesh=new T.Mesh(g,mat);if(!owner)throw new Error('Labels require a supporting surface');return attach(mesh,owner,x,y);}
+   function label(text:string,w:number,h:number,x:number,y:number,z:number,color='#303b36',owner?:Three.Mesh){const c=document.createElement('canvas');c.width=compact?768:1536;c.height=Math.max(128,Math.round(c.width*h/w));const ctx=c.getContext('2d')!;ctx.fillStyle=color;let fontSize=c.height*.68;ctx.font=`600 ${fontSize}px Arial`;fontSize*=Math.min(1,c.width*.94/ctx.measureText(text).width);ctx.font=`600 ${fontSize}px Arial`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,c.width/2,c.height/2);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(compact?4:8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});extras.push(mat);const g=new T.PlaneGeometry(w,h);geometries.push(g);const mesh=new T.Mesh(g,mat);if(!owner)throw new Error('Labels require a supporting surface');return attach(mesh,owner,x,y);}
    // Decals belong to their physical surface, including during layer expansion.
    function attach(mesh:Three.Mesh,owner:Three.Mesh,x:number,y:number){owner.geometry.computeBoundingBox();const front=owner.geometry.boundingBox!.max.z;mesh.position.set(x-owner.position.x,y-owner.position.y,front+.012);owner.add(mesh);return mesh;}
 
    function ring(r:number,t:number,m:number,x:number,y:number,z:number){const g=new T.TorusGeometry(r,t,16,64);geometries.push(g);return part(new T.Mesh(g,mats[m]),x,y,z,.4,.2,1.3)}
    function screen(w:number,h:number,x:number,y:number,z:number,theme:string,owner:Three.Mesh){
-    const c=document.createElement('canvas');c.width=2400;c.height=1600;const a=c.getContext('2d')!;a.scale(2,2);
+    const c=document.createElement('canvas'),textureScale=compact?1.25:2;c.width=1200*textureScale;c.height=800*textureScale;const a=c.getContext('2d')!;a.scale(textureScale,textureScale);
     const dark=theme==='code';a.fillStyle=dark?'#253b37':'#faf8f0';a.fillRect(0,0,1200,800);
     const rect=(x:number,y:number,w:number,h:number,color:string,r=15)=>{a.fillStyle=color;a.beginPath();a.roundRect(x,y,w,h,r);a.fill()};
     const text=(t:string,x:number,y:number,size:number,color=dark?'#e5eee5':'#303b36')=>{a.fillStyle=color;a.font=`600 ${size}px Arial`;a.fillText(t,x,y)};
@@ -42,7 +44,7 @@ export default function Sculpture({kind}:{kind:string}){
     else {text(theme==='studio'?'Ideas into':'Thoughtfully',65,205,80);text(theme==='studio'?'experiences.':'built experiences.',65,300,80);text('DESIGN / DEVELOPMENT / ALL THE DETAILS',65,365,20);rect(65,410,295,70,'#303b36',35);text('Explore the work  ↗',95,455,25,'#ffffff');for(let i=0;i<3;i++){rect(65+i*365,540,335,205,['#e9b298','#bed0c3','#c8c5dc'][i]);for(let j=0;j<5;j++)rect(90+i*365+j*47,690-j*23,30,30+j*23,'#ffffff88',6)}}
     // Portrait screens use their own layout, preserving the glyph proportions.
     if(w/h<1){
-     const W=720,H=Math.round(W*h/w);c.width=W*2;c.height=H*2;a.setTransform(2,0,0,2,0,0);a.fillStyle=dark?'#18352f':'#faf8f0';a.fillRect(0,0,W,H);
+     const W=720,H=Math.round(W*h/w);c.width=W*textureScale;c.height=H*textureScale;a.setTransform(textureScale,0,0,textureScale,0,0);a.fillStyle=dark?'#18352f':'#faf8f0';a.fillRect(0,0,W,H);
      rect(0,0,W,72,dark?'#284a40':'#e7e9e0',0);text(dark?'experience.tsx':theme==='bank'?'FIB / Banking':'qubstudio',28,46,26);
      if(dark){['const experience = {','  design: "thoughtful",','  content: connected,','  components: reusable,','  performance: essential','};','','export default Build;'].forEach((line,i)=>text(line,30,135+i*72,30,i%3===0?'#ffbf99':'#d4e9dc'));rect(28,H-100,W-56,1,'#55786b');text('TypeScript   •   Ready',30,H-48,24,'#b7d7c5')}
      else if(theme==='bank'){text('Good morning.',36,145,34);text('Everyday banking.',36,205,46);rect(32,250,W-64,250,'#315d49');text('AVAILABLE BALANCE',60,305,24,'#d9edda');text('12,480.00',60,395,66,'#ffffff');text('Personal account',60,455,25,'#d9edda');['Send','Receive','Cards'].forEach((t,i)=>{rect(32+i*225,540,206,110,'#e3eadf');text(t,52+i*225,605,29)});text('Recent activity',36,740,34);['Online payment','Transfer received','Card transaction'].forEach((t,i)=>{text(t,36,820+i*95,28);rect(36,850+i*95,W-72,1,'#c5d3c7')});}
@@ -65,8 +67,10 @@ export default function Sculpture({kind}:{kind:string}){
     a.fillStyle=muted;a.font='600 44px Arial';a.fillText(subtitle,65,88);
     a.fillStyle=ink;a.font='600 79px Arial';a.fillText(title,65,195);
     rows.forEach((row,i)=>{const yy=285+i*(H-405)/Math.max(1,rows.length-1);a.fillStyle=dark?'#3e6251':'#dce5db';a.beginPath();a.roundRect(65,yy-35,48,48,12);a.fill();a.fillStyle=ink;a.font='500 43px Arial';a.fillText(row,145,yy);a.strokeStyle=dark?'#476454':'#dce3d9';a.beginPath();a.moveTo(145,yy+27);a.lineTo(W-65,yy+27);a.stroke();a.fillStyle=dark?'#527461':'#d8e3d8';a.beginPath();a.roundRect(145,yy+48,W*.43,14,7);a.fill();a.beginPath();a.roundRect(145,yy+76,W*.28,12,6);a.fill();a.fillStyle=dark?'#aed1b4':'#789d83';a.beginPath();a.arc(W-85,yy-10,12,0,Math.PI*2);a.fill()});
-    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=renderer.capabilities.getMaxAnisotropy();textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false});extras.push(mat);const geo=new T.PlaneGeometry(w-.08,h-.08);geometries.push(geo);attach(new T.Mesh(geo,mat),owner,x,y);return owner;
+    const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(compact?4:8,renderer.capabilities.getMaxAnisotropy());textures.push(tex);const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false});extras.push(mat);const geo=new T.PlaneGeometry(w-.08,h-.08);geometries.push(geo);attach(new T.Mesh(geo,mat),owner,x,y);return owner;
    }
+   // Let browser input and first-paint work run between expensive construction stages.
+   await new Promise<void>(resolve=>setTimeout(resolve,0));if(disposed)return;
    if(kind==='hero'){
     box(4.25,2.95,.25,3,0,.1,-.35,0,0,-.8);const display=box(4.13,2.83,.1,0,0,.1,-.17,0,0,-.8) as Three.Mesh;screen(3.98,2.65,0,.1,0,'hero',display);
     const code=box(1.65,2.25,.2,3,-1.75,-.55,.7,-.65,-.2,1.1) as Three.Mesh;screen(1.5,2.05,-1.75,-.55,0,'code',code);
@@ -98,6 +102,7 @@ export default function Sculpture({kind}:{kind:string}){
     // Board traces stay with the board; no duplicate pins or coplanar overlays.
     for(let i=0;i<6;i++){const offset=-1.25+i*.5;box(.025,.2,.012,0,offset,1.44,-.36,0,0,-.6);box(.2,.025,.012,0,1.44,offset,-.36,0,0,-.6)}
    }
+   await new Promise<void>(resolve=>setTimeout(resolve,0));if(disposed)return;
    // Fine engineering details and orbital paths unify the five studies.
    const orbit=new T.Group();scene.add(orbit);const orbitMaterial=new T.MeshBasicMaterial({color:accent,transparent:true,opacity:.23,depthWrite:false});extras.push(orbitMaterial);
    for(let i=0;i<2;i++){const geo=new T.TorusGeometry(kind==='hero'?2.8:2.2,.008,6,100);geometries.push(geo);const mesh=new T.Mesh(geo,orbitMaterial);mesh.rotation.set(.4+i*.8,.5,-.3);orbit.add(mesh)}
@@ -110,21 +115,22 @@ export default function Sculpture({kind}:{kind:string}){
     group.updateMatrixWorld(true);for(const p of fitPoints)p.world.copy(p.local).applyMatrix4(p.mesh.matrixWorld);
     const ty=Math.tan(T.MathUtils.degToRad(camera.fov/2)),tx=ty*camera.aspect,left=-.93,right=.93,top=.82;
     const intervals=(z:number)=>{let xmin=-Infinity,xmax=Infinity,ymin=-Infinity,ymax=Infinity;for(const {world:p} of fitPoints){const dz=z-p.z;if(dz<.55)return null;xmin=Math.max(xmin,p.x-right*tx*dz);xmax=Math.min(xmax,p.x-left*tx*dz);ymin=Math.max(ymin,p.y-top*ty*dz);ymax=Math.min(ymax,p.y-bottomLimit*ty*dz)}return xmin<=xmax&&ymin<=ymax?{x:(xmin+xmax)/2,y:(ymin+ymax)/2}:null};
-    let low=.6,high=35;for(let i=0;i<20;i++){const mid=(low+high)/2;if(intervals(mid))high=mid;else low=mid}
+    let low=.6,high=35;for(let i=0;i<12;i++){const mid=(low+high)/2;if(intervals(mid))high=mid;else low=mid}
     const z=Math.max(baseDistance*.92,high+.08),center=intervals(z)!;
     const blend=instant?1:.12;camera.position.x=T.MathUtils.lerp(camera.position.x,center.x,blend);camera.position.y=T.MathUtils.lerp(camera.position.y,center.y,blend);
     // Stay clear of edges throughout the transition, including a paused rotation.
     let safeZ=z;for(const {world:p} of fitPoints){const x=p.x-camera.position.x,y=p.y-camera.position.y;safeZ=Math.max(safeZ,p.z+x/(tx*(x>=0?right:left)),p.z+y/(ty*(y>=0?top:bottomLimit)))}
     camera.position.z=Math.max(safeZ,T.MathUtils.lerp(camera.position.z,z,blend));
    }
-   let visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=1.6,dirty=true,previousTurn=state.current.turn,previousSpread=state.current.spread,previousReduced=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
-   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;const controls=el.parentElement?.querySelector('.sculpture-controls')?.getBoundingClientRect();const hostRect=el.getBoundingClientRect();bottomLimit=controls?1-2*(controls.top-hostRect.top-14)/h:-.65;renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(6000000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;baseDistance=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.position.z=baseDistance;camera.updateProjectionMatrix();fitCamera(true)};const ro=new ResizeObserver(resize);ro.observe(el);resize();
-   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});io.observe(el);
-   const move=(e:PointerEvent)=>{const r=el.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;if(drag){state.current.turn+=(e.clientX-prev)*.008;prev=e.clientX}};
+   let initialized=false,visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=1.6,dirty=true,previousTurn=state.current.turn,previousSpread=state.current.spread,previousReduced=false,contextFailed=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
+   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;const controls=el.parentElement?.querySelector('.sculpture-controls')?.getBoundingClientRect();const hostRect=el.getBoundingClientRect();bottomLimit=controls?1-2*(controls.top-hostRect.top-14)/h:-.65;renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt((compact?1500000:4000000)/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;baseDistance=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.position.z=baseDistance;camera.updateProjectionMatrix();fitCamera(true);wake.current()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
+   const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible)wake.current()});io.observe(el);
+   const move=(e:PointerEvent)=>{if(e.pointerType==='touch')return;const r=el.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;if(drag){state.current.turn+=(e.clientX-prev)*.008;prev=e.clientX;wake.current()}};
    const down=(e:PointerEvent)=>{if(e.pointerType==='touch'||e.button!==0)return;drag=true;prev=e.clientX;el.setPointerCapture(e.pointerId)};
    const up=()=>{drag=false};const leave=()=>{if(!drag){px=0;py=0}};
    el.addEventListener('pointermove',move);el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);el.addEventListener('pointerleave',leave);
-   const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);if(!visible||document.hidden||now-last<32)return;const dt=Math.min((now-last)/1000,.05);last=now;
+   // Dormant scenes do not poll RAF; controls, resize and visibility explicitly wake them.
+   const tick=(now:number)=>{frame=0;if(disposed||!initialized||contextFailed||!visible||document.hidden)return;if(now-last<32){wake.current();return;}if(!state.current.paused&&!motion.matches)wake.current();const dt=Math.min((now-last)/1000,.05);last=now;
     const controlRect=el.parentElement?.querySelector('.sculpture-controls')?.getBoundingClientRect();if(controlRect){const rect=el.getBoundingClientRect();bottomLimit=1-2*(controlRect.top-rect.top-14)/rect.height;}
     const turnChanged=state.current.turn!==previousTurn,spreadChanged=state.current.spread!==previousSpread;
     if(motion.matches!==previousReduced)dirty=true;
@@ -144,13 +150,21 @@ export default function Sculpture({kind}:{kind:string}){
     const intro=moving?Math.max(0,1-time/1.6):0;
     const ry=-.32+state.current.turn+(moving?px*.55+scroll*.45+intro*.6:0),rx=.12+(moving?py*.25+scroll*.2:0);
     group.rotation.y+=(ry-group.rotation.y)*(motion.matches?1:.065);group.rotation.x+=(rx-group.rotation.x)*(motion.matches?1:.065);group.rotation.z=-.09+Math.sin(time*.5)*.025;group.position.y=Math.sin(time*.8)*.08-intro*.45;group.scale.setScalar(1-intro*.18);orbit.rotation.z=time*.055;orbit.rotation.y=Math.sin(time*.2)*.15;fitCamera(motion.matches);renderer.render(scene,camera)};
-   group.rotation.set(.12,-.32,-.09);fitCamera(true);renderer.render(scene,camera);setReady(true);frame=requestAnimationFrame(tick);
-   cleanup=()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',down);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('pointerleave',leave);geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());[...mats,...extras].forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()};
+   wake.current=()=>{if(!disposed&&!frame)frame=requestAnimationFrame(tick)};
+   const visibility=()=>{if(!document.hidden)wake.current()},motionChange=()=>{dirty=true;wake.current()};
+   const contextLost=()=>{contextFailed=true;visible=false;cancelAnimationFrame(frame);frame=0;setReady(false);setFailed(true)};
+   renderer.domElement.addEventListener('webglcontextlost',contextLost);
+   document.addEventListener('visibilitychange',visibility);motion.addEventListener('change',motionChange);
+   group.rotation.set(.12,-.32,-.09);fitCamera(true);
+   cleanup=()=>{wake.current=()=>{};cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',visibility);motion.removeEventListener('change',motionChange);renderer.domElement.removeEventListener('webglcontextlost',contextLost);ro.disconnect();io.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',down);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('pointerleave',leave);releaseResources()};
+   // KHR_parallel_shader_compile avoids blocking interaction on shader compilation.
+   await renderer.compileAsync(scene,camera);if(disposed)return;
+   initialized=true;renderer.render(scene,camera);setReady(true);wake.current();
   };
-  const lazy=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazy.disconnect();boot().catch(()=>setFailed(true))}},{rootMargin:'800px'});lazy.observe(el);
+  const lazy=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazy.disconnect();boot().catch(()=>{cleanup();if(!disposed)setFailed(true)})}},{rootMargin:compact?'160px':'400px'});lazy.observe(el);
   return()=>{disposed=true;lazy.disconnect();cleanup()};
  },[kind]);
- return <div className={`sculpture ${ready?'is-ready':''}`}>{!ready&&<div className="sculpture-loading" role="status"><span className={failed?"":"loading-orbit"}/><span>{failed?"3D preview unavailable on this device":"Preparing the scene"}</span></div>}<div className="sculpture-canvas" ref={host} role="img" aria-label={names[kind]}/><div className="sculpture-title">{names[kind]}<span>{ready?'DRAG TO ROTATE · OR USE CONTROLS':'3D PROJECT STUDY'}</span></div>{ready&&<div className="sculpture-controls"><button aria-pressed={spread} onClick={()=>setSpread(!spread)}>{spread?'Assemble −':'Explore layers +'}</button><button aria-label={`Rotate ${names[kind]}`} onClick={()=>{state.current.turn+=Math.PI/4}}>↻</button><button aria-label={paused?'Resume motion':'Pause motion'} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'▶':'Ⅱ'}</button></div>}</div>
+ return <div className={`sculpture ${ready?'is-ready':''}`}>{!ready&&<div className="sculpture-loading" role="status"><span className={failed?"":"loading-orbit"}/><span>{failed?"3D preview unavailable on this device":"Preparing the scene"}</span></div>}<div className="sculpture-canvas" ref={host} role="img" aria-label={`${names[kind]||'Interactive project study'}. Decorative 3D illustration; project details are available in the accompanying text.`}/><div className="sculpture-title">{names[kind]}<span>{ready?'EXPLORE LAYERS · ROTATE · PAUSE':'3D PROJECT STUDY'}</span></div>{ready&&<div className="sculpture-controls"><button aria-pressed={spread} onClick={()=>setSpread(!spread)}>{spread?'Assemble −':'Explore layers +'}</button><button aria-label={`Rotate ${names[kind]}`} onClick={()=>{state.current.turn+=Math.PI/4;wake.current()}}>↻</button><button aria-label={paused?'Resume motion':'Pause motion'} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'▶':'Ⅱ'}</button></div>}</div>
 }
 
 

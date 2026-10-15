@@ -4,7 +4,7 @@ import HomeView from "@/components/HomeView";
 import { useSiteContent } from "@/components/SiteContent";
 import { parseHome, type HomeContent } from "@/lib/home";
 import type { Project } from "@/lib/projects";
-import { parsePreviewProject } from "../preview";
+import { configuredOrigin, parsePreviewProject } from "../preview";
 export default function HomePreview() {
   const { setHome } = useSiteContent();
   const [snapshot, setSnapshot] = useState<{
@@ -15,7 +15,7 @@ export default function HomePreview() {
     "Open this preview from the WordPress homepage editor.",
   );
   useEffect(() => {
-    const origin = process.env.NEXT_PUBLIC_WORDPRESS_ORIGIN;
+    const origin = configuredOrigin();
     if (!origin || window.parent === window) return;
     const receive = (event: MessageEvent) => {
       if (
@@ -36,6 +36,8 @@ export default function HomePreview() {
         )
           throw new Error("Invalid project list.");
         const projects = event.data.projects.map(parsePreviewProject);
+        if (new Set(projects.map((project: Project) => project.slug)).size !== projects.length)
+          throw new Error("Duplicate project addresses.");
         setHome(home);
         setSnapshot({ home, projects });
         setMessage("Homepage preview · These changes are not published.");
@@ -68,6 +70,7 @@ export default function HomePreview() {
       ) : (
         <main
           id="main"
+          tabIndex={-1}
           className="section-shell"
           style={{ minHeight: "50vh", paddingTop: 60 }}
         >

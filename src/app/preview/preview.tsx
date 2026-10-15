@@ -4,7 +4,7 @@ import {useEffect, useState} from 'react';
 import CaseStudyView from '@/components/CaseStudyView';
 import {isProjectMediaUrl, type Project} from '@/lib/projects';
 
-function configuredOrigin(): string | null {
+export function configuredOrigin(): string | null {
  const value=process.env.NEXT_PUBLIC_WORDPRESS_ORIGIN;
  if (!value) return null;
  try {
@@ -36,11 +36,13 @@ export function parsePreviewProject(input: unknown): Project {
   if (!valid) throw new Error('The project website must use a valid HTTPS URL.');
  }
  const socialImage=text('socialImage','',2048);
+ const slug=text('slug','draft',200);
+ if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error('Invalid project address.');
  if (socialImage && !isProjectMediaUrl(socialImage)) throw new Error('Invalid social image URL.');
  if (socialImage && new URL(socialImage).protocol==='http:' && new URL(socialImage).origin!==configuredOrigin()) throw new Error('Local preview media must come from the configured WordPress origin.');
  if (data.order!==undefined && (typeof data.order!=='number' || !Number.isFinite(data.order))) throw new Error('Invalid project order.');
  return {
-  slug:text('slug','draft',200),name:text('name','Untitled case study',300),
+  slug,name:text('name','Untitled case study',300),
   category:text('category','Category',300),year:text('year','Period',100),
   role:text('role','Your role',500),intro:text('intro','Add a short introduction.'),
   challenge:text('challenge','Describe the challenge.'),outcome:text('outcome','Describe the outcome.'),
@@ -74,6 +76,6 @@ export default function Preview() {
  },[]);
  return <>
   <div role={error?'alert':'status'} aria-live="polite" style={{position:'sticky',top:0,zIndex:100,padding:'12px 20px',background:error?'#fde7e0':'#f4dbc9',color:'#252820',fontSize:14,textAlign:'center',borderBottom:'1px solid #cfbcae'}}>{message}</div>
-  {project?<CaseStudyView project={project}/>:<main id="main" className="section-shell" style={{minHeight:'50vh',paddingTop:80}}><h1>Editorial preview</h1><p>{message}</p></main>}
+  {project?<CaseStudyView project={project}/>:<main id="main" tabIndex={-1} className="section-shell" style={{minHeight:'50vh',paddingTop:80}}><h1>Editorial preview</h1><p>{message}</p></main>}
  </>;
 }

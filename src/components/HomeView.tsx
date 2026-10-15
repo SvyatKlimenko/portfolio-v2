@@ -29,7 +29,7 @@ export default function HomeView({
     .map((slug) => all.find((p) => p.slug === slug))
     .filter((p): p is Project => Boolean(p));
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <section className="hero">
         <div className="hero-meta">
           <span>
@@ -59,6 +59,7 @@ export default function HomeView({
               <TransitionLink
                 className="text-link"
                 href={h.resumeUrl}
+                aria-label={`${h.heroResumeLabel} (PDF, opens in a new tab)`}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -94,7 +95,7 @@ export default function HomeView({
             <br />
             <span className="muted">{h.workAccent}</span>
           </h2>
-          <span className="round-arrow">
+          <span className="round-arrow" aria-hidden="true">
             <Arrow direction="down-left" />
           </span>
         </div>
@@ -119,7 +120,7 @@ export default function HomeView({
                 <TransitionLink href={`/work/${p.slug}/`}>
                   {p.name}
                 </TransitionLink>
-                <span className="project-number">0{i + 1}</span>
+                <span className="project-number" aria-hidden="true">0{i + 1}</span>
               </h3>
               <p>{p.intro}</p>
               <div className="tags">
@@ -136,7 +137,7 @@ export default function HomeView({
           <p className="eyebrow">
             <span className="index">02 /</span> {h.approachEyebrow}
           </p>
-          <span className="asterisk">✳</span>
+          <span className="asterisk" aria-hidden="true">✳</span>
         </div>
         <h2>
           {h.approachHeading}
@@ -179,6 +180,7 @@ export default function HomeView({
           <TransitionLink
             className="text-link"
             href={h.resumeUrl}
+            aria-label={`${h.aboutResumeLabel} (PDF, opens in a new tab)`}
             target="_blank"
             rel="noreferrer"
           >
@@ -240,13 +242,14 @@ export default function HomeView({
               <TransitionLink
                 key={i}
                 href={social.url}
+                aria-label={`${social.label} (opens in a new tab)`}
                 target="_blank"
                 rel="noreferrer"
               >
                 {social.label} <Arrow direction="up-right" />
               </TransitionLink>
             ))}
-            <TransitionLink href={h.resumeUrl} target="_blank" rel="noreferrer">
+            <TransitionLink href={h.resumeUrl} target="_blank" rel="noreferrer" aria-label={`${h.contactResumeLabel} (PDF, opens in a new tab)`}>
               {h.contactResumeLabel} <Arrow direction="down" />
             </TransitionLink>
           </div>

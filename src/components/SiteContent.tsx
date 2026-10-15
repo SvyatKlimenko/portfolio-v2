@@ -23,18 +23,20 @@ export const useSiteContent = () => useContext(Content);
 export function SkipLink() {
   const { home: h } = useSiteContent();
   return (
-    <TransitionLink className="skip-link" href="#main">
+    <a className="skip-link" href="#main" onClick={() => {
+      document.getElementById('main')?.focus({ preventScroll: true });
+    }}>
       {h.skipLabel}
-    </TransitionLink>
+    </a>
   );
 }
 export function SiteFooter() {
   const { home: h } = useSiteContent();
   return (
     <footer className="footer">
-      <TransitionLink className="wordmark" href="/">
+      <TransitionLink className="wordmark" href="/" aria-label={`${h.navBrand} home`}>
         {h.navBrand}
-        <span>✳</span>
+        <span aria-hidden="true">✳</span>
       </TransitionLink>
       <span>{h.footerNote}</span>
       <span>

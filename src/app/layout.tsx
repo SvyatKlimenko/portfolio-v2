@@ -7,8 +7,12 @@ import {
 import type { Metadata } from "next";
 import { PageTransitions } from "@/components/PageTransitions";
 import Header from "@/components/Header";
+import { DM_Sans, Manrope } from "next/font/google";
 import "./globals.css";
+const dmSans = DM_Sans({ subsets: ["latin"], display: "swap", variable: "--font-dm-sans" });
+const manrope = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-manrope" });
 export const metadata: Metadata = {
+  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" } },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ||
       "https://sviat-studio-portfolio-2026.cheerygrape4.chatgpt.site",
@@ -33,7 +37,7 @@ export default async function RootLayout({
 }) {
   const home = await getHome();
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${manrope.variable}`}>
       <body>
         <SiteContentProvider initial={home}>
           <PageTransitions>

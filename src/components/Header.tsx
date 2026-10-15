@@ -11,28 +11,43 @@ export default function Header() {
     inHomePreview && url.startsWith("/#") ? url.slice(1) : url;
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+  const navigation = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!open) return;
+    // The disclosure sits after its links visually; move keyboard users into it.
+    navigation.current?.querySelector<HTMLAnchorElement>('a')?.focus();
     const close = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
         toggle.current?.focus();
       }
     };
+    const outside = (e: PointerEvent) => {
+      if (!header.current?.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("pointerdown", outside);
+    };
   }, [open]);
   return (
-    <header className="site-header">
+    <header ref={header} className="site-header" onBlur={(e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+    }}>
       <TransitionLink
         className="wordmark"
         href="/"
+        onClick={() => setOpen(false)}
         aria-label={`${h.navBrand} home`}
       >
         {h.navBrand}
-        <span>✳</span>
+        <span aria-hidden="true">✳</span>
       </TransitionLink>
       <nav
+        ref={navigation}
         id="main-navigation"
         aria-label="Main navigation"
         className={open ? "open" : ""}
@@ -67,6 +82,7 @@ export default function Header() {
         </span>
       </TransitionLink>
       <button
+        type="button"
         ref={toggle}
         className="menu-toggle"
         aria-controls="main-navigation"
@@ -74,7 +90,7 @@ export default function Header() {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {open ? h.navClose : h.navMenu} <span>{open ? "−" : "+"}</span>
+        {open ? h.navClose : h.navMenu} <span aria-hidden="true">{open ? "−" : "+"}</span>
       </button>
     </header>
   );

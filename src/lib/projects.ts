@@ -15,23 +15,30 @@ export async function getProjects(): Promise<Project[]> {
  const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
  if (!response.ok) throw new Error(`WordPress returned ${response.status}`);
  const data: unknown = await response.json();
- if (!Array.isArray(data) || data.length === 0) throw new Error('WordPress returned no projects');
+ return parseProjects(data);
+}
+
+// Validate the CMS boundary and forward only documented public fields to client components.
+export function parseProjects(data: unknown): Project[] {
+ if (!Array.isArray(data) || data.length === 0 || data.length > 100) throw new Error('WordPress returned an invalid project list');
  const slugs = new Set<string>();
  for (const p of data) {
   if (!p || typeof p !== 'object' || !['slug','name','category','year','role','intro','color','challenge','outcome'].every(k=>typeof p[k]==='string' && p[k].length>0) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug) || !['mint','peach','lavender','blue'].includes(p.color) || !Array.isArray(p.tags) || !p.tags.every((t: unknown)=>typeof t==='string') || !Array.isArray(p.approach) || !p.approach.every((t: unknown)=>typeof t==='string') || slugs.has(p.slug)) throw new Error('Invalid WordPress project data');
-  if(p.url) {
+  if (['slug','name','category','year','role','intro','color','challenge','outcome'].some(k=>p[k].length>10000) || p.slug.length>200 || p.tags.length>50 || p.approach.length>50 || [...p.tags,...p.approach].some(t=>t.length>5000)) throw new Error('WordPress project content exceeds its limits');
+  if(p.url !== undefined && p.url !== '') {
    let valid=false;
-   try {const link=new URL(p.url); valid=typeof p.url==='string' && link.protocol==='https:' && !link.username && !link.password;} catch {}
+   try {const link=new URL(p.url); valid=typeof p.url==='string' && p.url.length<=2048 && link.protocol==='https:' && !link.username && !link.password;} catch {}
    if (!valid) throw new Error('Project links must use a valid HTTPS URL');
   }
   for (const key of ['seoTitle','seoDescription','socialImage']) {
    if (p[key] !== undefined && (typeof p[key] !== 'string' || p[key].length > 10000)) throw new Error('Invalid optional project metadata');
   }
-  if (p.order !== undefined && (typeof p.order !== 'number' || !Number.isFinite(p.order))) throw new Error('Invalid project order');
+  if (p.order !== undefined && (typeof p.order !== 'number' || !Number.isSafeInteger(p.order) || p.order < 0)) throw new Error('Invalid project order');
   if (p.socialImage && !isProjectMediaUrl(p.socialImage)) throw new Error('Invalid project social image URL');
   slugs.add(p.slug);
  }
- return data;
+ return data.map(p=>({slug:p.slug,name:p.name,category:p.category,year:p.year,role:p.role,intro:p.intro,color:p.color,challenge:p.challenge,outcome:p.outcome,tags:p.tags,approach:p.approach,
+  ...(p.url ? {url:p.url} : {}),...(p.seoTitle ? {seoTitle:p.seoTitle} : {}),...(p.seoDescription ? {seoDescription:p.seoDescription} : {}),...(p.socialImage ? {socialImage:p.socialImage} : {}),...(p.order !== undefined ? {order:p.order} : {})}));
 }
 
 // HTTP media is allowed only for local WordPress development.
