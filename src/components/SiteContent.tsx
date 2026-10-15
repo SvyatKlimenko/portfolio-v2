@@ -38,7 +38,7 @@ export function SiteFooter() {
         {h.navBrand}
         <span aria-hidden="true">✳</span>
       </TransitionLink>
-      <span>{h.footerNote}</span>
+      {h.footerNote && <span>{h.footerNote}</span>}
       <span>
         © {new Date().getFullYear()} {h.footerName}
       </span>

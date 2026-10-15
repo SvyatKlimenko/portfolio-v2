@@ -85,19 +85,15 @@ export default function HomeView({
           <p className="eyebrow">
             <span className="index">01 /</span> {h.workEyebrow}
           </p>
-          <p>
+          {h.workDescription && <p>
             <Lines text={h.workDescription} />
-          </p>
+          </p>}
         </div>
         <div className="section-heading">
           <h2>
             {h.workHeading}
-            <br />
-            <span className="muted">{h.workAccent}</span>
+            {h.workAccent && <><br /><span className="muted">{h.workAccent}</span></>}
           </h2>
-          <span className="round-arrow" aria-hidden="true">
-            <Arrow direction="down-left" />
-          </span>
         </div>
         <div className="project-grid">
           {projects.map((p, i) => (
@@ -190,9 +186,9 @@ export default function HomeView({
             </span>
           </TransitionLink>
           <div className="location-mark">
-            <span>
+            {h.aboutCoordinates && <span>
               <Lines text={h.aboutCoordinates} />
-            </span>
+            </span>}
             <div className="dev-mark" aria-hidden="true"><span>&lt;/&gt;</span><span>{"{ }"}</span><span>✳</span></div>
             <span>
               <Lines text={h.aboutLocation} />

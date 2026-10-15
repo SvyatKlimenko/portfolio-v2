@@ -49,7 +49,26 @@ export function PageTransitions({children}:{children:ReactNode}){
 }
 export default function TransitionLink(props:ComponentProps<typeof Link>){
  const navigate=useContext(Navigation);
- return <Link {...props} prefetch={props.target==='_blank'?false:props.prefetch} onNavigate={e=>{
+ return <Link {...props} prefetch={props.target==='_blank'?false:props.prefetch} onClick={e=>{
+  props.onClick?.(e);
+  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||(props.target&&props.target!=='_self')||props.download||typeof props.href!=='string')return;
+  const url=new URL(props.href,location.href);
+  if(url.origin!==location.origin||url.pathname!==location.pathname||url.search!==location.search||!url.hash)return;
+  let id:string;try{id=decodeURIComponent(url.hash.slice(1))}catch{return}
+  const target=document.getElementById(id);if(!target)return;
+  e.preventDefault();
+  let prevented=false;props.onNavigate?.({preventDefault:()=>{prevented=true}});if(prevented)return;
+  // The router can skip an unchanged hash. Scroll explicitly on every activation.
+  // Avoid adding duplicate history entries when the same section is clicked again.
+  if(url.href!==location.href){if(props.replace)history.replaceState(null,'',url.href);else history.pushState(null,'',url.href)}
+  if(props.scroll===false)return;
+  requestAnimationFrame(()=>{
+   const previous=target.getAttribute('tabindex');
+   if(previous===null){target.tabIndex=-1;target.addEventListener('blur',()=>target.removeAttribute('tabindex'),{once:true})}
+   target.focus({preventScroll:true});
+   target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+  });
+ }} onNavigate={e=>{
   let prevented=false;props.onNavigate?.({preventDefault:()=>{prevented=true;e.preventDefault()}});
   if(prevented||!navigate||typeof props.href!=='string')return;
   const href=props.href,url=new URL(href,location.href);

@@ -10,7 +10,7 @@ export default function Scene({
   return (
     <div className="scene-wrap">
       <Sculpture kind="hero" />
-      <div className="scene-note">
+      {note && <div className="scene-note">
         <span className="tiny-cross">+</span>{" "}
         {note.split("\n").map((line, i) => (
           <Fragment key={i}>
@@ -18,8 +18,8 @@ export default function Scene({
             {line}
           </Fragment>
         ))}
-      </div>
-      <span className="hero-figure">{figure}</span>
+      </div>}
+      {figure && <span className="hero-figure">{figure}</span>}
     </div>
   );
 }
