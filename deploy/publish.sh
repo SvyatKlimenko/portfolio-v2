@@ -11,13 +11,18 @@ set +a
 : "${NEXT_PUBLIC_SITE_URL:?Set canonical HTTPS origin}"
 : "${WORDPRESS_URL:?Set production CMS URL}"
 : "${NEXT_PUBLIC_WORDPRESS_ORIGIN:?Set preview origin}"
+stage() { if [ "${SVIAT_STAGE_REPORT:-}" = 1 ]; then python3 deploy/publish-worker.py "$1"; fi; }
+stage dependencies
 npm ci
 # Avoid reusing stale CMS responses between releases.
 if [ -d .next/cache/fetch-cache ]; then
   mv .next/cache/fetch-cache ".next/cache/fetch-cache-$(date +%s)"
 fi
+stage build
 npm run build
+stage check
 node scripts/check-seo.mjs
+stage publish
 release="/srv/sviat/releases/$(date -u +%Y%m%dT%H%M%SZ)-$(git rev-parse --short HEAD)"
 mkdir -p "$release"
 cp -a out/. "$release/"

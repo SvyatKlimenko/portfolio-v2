@@ -17,7 +17,7 @@ The site works immediately with `src/lib/projects.ts`. To use WordPress:
 3. Set `WORDPRESS_URL` to the WordPress origin in `.env.local` or the build environment. No admin password is needed: only published case studies are read.
 4. Rebuild. The build reads `/wp-json/sviat/v1/projects` and validates the response. An unavailable or malformed configured CMS fails the build; it does not silently replace content.
 5. For private previews, set `NEXT_PUBLIC_WORDPRESS_ORIGIN` to the exact CMS origin, then set Portfolio → Website connection to the frontend URL. “Preview current edits” renders unsaved content in the real website layout. It does not publish it.
-6. Rebuild and deploy again whenever published content changes. This static export does not implement ISR or webhook revalidation. A production webhook requires the chosen hosting provider and a secret configured server-side.
+6. On Contabo, enable the event-driven publisher described in the deployment guide. Update/Publish then queues a rebuild; the editor reports actual stages and offers retry on failure. Other hosts retain the manual rebuild workflow. This static export does not implement ISR.
 
 The local demo CMS is available at `http://127.0.0.1:8088/wp-admin/`. The plugin includes authenticated editor writes, validation, metadata revisions and a public read-only endpoint limited to published projects. No ACF Pro or WPGraphQL is required. See [Portfolio Studio documentation](wordpress/README.md) for architecture, current research, checks and remaining production scope.
 

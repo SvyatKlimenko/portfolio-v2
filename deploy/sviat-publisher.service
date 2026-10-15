@@ -1,20 +1,19 @@
 [Unit]
-Description=Rebuild portfolio when published WordPress content changes
+Description=Process WordPress publication queue
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=oneshot
 User=deploy
-Group=deploy
+Group=www-data
 WorkingDirectory=/opt/sviat/repo
 EnvironmentFile=/opt/sviat/repo/.env.production.local
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
-StateDirectory=sviat-publisher
-ExecStart=/usr/bin/python3 /opt/sviat/repo/deploy/watch-content.py
+ExecStart=/usr/bin/python3 /opt/sviat/repo/deploy/publish-worker.py
 TimeoutStartSec=30min
 KillMode=control-group
 NoNewPrivileges=true
 PrivateTmp=true
-UMask=0022
+UMask=0007
 

@@ -77,3 +77,8 @@ PDFs are selected using the native Media Library, restricted to `application/pdf
 Verification: 27 homepage integration checks and the existing 51 case checks pass. Coverage includes full object save/restore, autosave isolation, published-only API access, invalid URLs and email, and PDF attachment/URL validation. Browser checks confirmed unsaved heading and reordered cases in desktop/mobile preview while the public API retained its original values. Webpack production build and TypeScript pass.
 
 To run the local homepage suite, first copy `public/resume.pdf` to `.sites-runtime/cms/home-test-resume.pdf`, then run `docker compose -p sviat-portfolio-demo -f .sites-runtime/cms/compose.yaml exec -T wordpress php /var/www/html/wp-content/plugins/sviat-portfolio/tests/home-workflow.php`. It temporarily points the homepage option at an isolated fixture and restores it in `finally`; run it without concurrent editorial saves. The suite deletes only its own test users, posts and uploaded PDF.
+
+
+## Event-driven production publishing
+
+See `../docs/contabo-ubuntu.md` and `publishing.php`. Update/Publish hooks enqueue one request at shutdown, after REST metadata saves. A systemd.path unit starts the separate build worker. The editor Website publication panel reports real stages and offers retry after failure. Without SVIAT_PUBLISH_DIR the integration is explicitly disconnected. Earlier static-only publishing statements describe the manual fallback; this optional Contabo integration now supplies automated builds, not ISR. Status polling exists only in the open editor; there is no recurring CMS-content poll.

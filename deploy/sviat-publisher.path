@@ -1,0 +1,10 @@
+[Unit]
+Description=Start portfolio publication when WordPress queues an update
+
+[Path]
+PathExists=/var/lib/sviat-publisher/pending.json
+PathExists=/var/lib/sviat-publisher/running.json
+Unit=sviat-publisher.service
+
+[Install]
+WantedBy=multi-user.target

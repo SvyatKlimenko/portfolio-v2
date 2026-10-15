@@ -30,11 +30,13 @@ services:
       WORDPRESS_CONFIG_EXTRA: |
         define('DISALLOW_FILE_EDIT', true);
         define('FORCE_SSL_ADMIN', true);
+        define('SVIAT_PUBLISH_DIR', '/var/lib/sviat-publisher');
         define('WP_HOME', 'https://${CMS_DOMAIN:?Set CMS_DOMAIN}');
         define('WP_SITEURL', 'https://${CMS_DOMAIN:?Set CMS_DOMAIN}');
     volumes:
       - wordpress:/var/www/html
       - ../wordpress:/var/www/html/wp-content/plugins/sviat-portfolio:ro
+      - /var/lib/sviat-publisher:/var/lib/sviat-publisher
     depends_on:
       db:
         condition: service_healthy

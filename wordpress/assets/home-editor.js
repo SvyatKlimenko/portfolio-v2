@@ -451,7 +451,7 @@
       h(
         "p",
         { className: "sv-help" },
-        "Save stores the content in WordPress. Updating the hosted website still requires a build and deployment.",
+        "Save stores the content in WordPress. Follow the build in Settings → Website publication; the website changes after publication succeeds.",
       ),
       h(
         "span",

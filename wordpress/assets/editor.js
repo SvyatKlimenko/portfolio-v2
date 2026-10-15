@@ -584,7 +584,7 @@
         h(
           "p",
           null,
-          "Published website status: not connected. Saving or publishing in WordPress does not deploy the hosted website.",
+          "Track website builds and retry failed publications in Settings → Website publication. A WordPress save is not yet a live deployment.",
         ),
         h(
           "p",
