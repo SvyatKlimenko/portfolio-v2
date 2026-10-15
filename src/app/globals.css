@@ -37,3 +37,25 @@
 .hero-figure{bottom:0}.scene-wrap .sculpture-title{top:13%}.project-image{border-radius:14px}.project-open{transition:background .3s,transform .5s cubic-bezier(.2,.8,.2,1)}
 @media(min-width:1001px){.hero-grid{grid-template-columns:.95fr 1.05fr}.scene-wrap{margin-left:-5%;margin-right:-5%}.scene-wrap .sculpture-controls{bottom:6%}}
 @media(max-width:700px){.scene-wrap{height:470px;margin-left:-7%;margin-right:-7%}.project-art{aspect-ratio:1}.project-art.large{aspect-ratio:1}.sculpture-controls button{min-height:40px;min-width:38px}.scene-wrap .sculpture-title{top:10%}.scene-note{top:3%}}
+/* Small tactile interactions, shared by pointer and keyboard navigation. */
+.site-header nav a,.socials a,.footer>a:last-child{position:relative;padding-block:8px}
+.site-header nav a:after,.socials a:after,.footer>a:last-child:after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.site-header nav a:focus-visible:after,.socials a:focus-visible:after,.footer>a:last-child:focus-visible:after{transform:scaleX(1);transform-origin:left}
+.header-contact,.contact-email,.text-link,.project-image,.capabilities article,.experience-row{transition:color .3s,background .3s,border-color .3s,box-shadow .4s,transform .4s}
+.button span,.header-contact span,.text-link span,.contact-email span,.next-case>a>span,.wordmark span{display:inline-block;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.header-contact:focus-visible{background:var(--ink);color:var(--paper)}
+.project-card:focus-within .project-image{box-shadow:0 16px 45px #303b3618;outline:1px solid #8e9c8770;outline-offset:5px}
+.project-card h3 a{transition:color .25s}.project-card h3 a:focus-visible{color:var(--coral)}
+.project-open:focus-visible{background:var(--ink);color:white;transform:translate(3px,-3px)}
+.button:active,.header-contact:active,.sculpture-controls button:active{transform:scale(.96)}
+.asterisk{animation:none;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.contact-email:focus-visible{color:#594334}.contact-email:focus-visible span,.text-link:focus-visible span{transform:translate(4px,-3px)}
+@media(hover:hover) and (pointer:fine){
+.site-header nav a:hover:after,.socials a:hover:after,.footer>a:last-child:hover:after{transform:scaleX(1);transform-origin:left}
+.wordmark:hover span{transform:rotate(90deg)}.header-contact:hover{background:var(--ink);color:var(--paper)}.header-contact:hover span,.contact-email:hover span{transform:translate(4px,-4px)}
+.button:hover span{transform:translate(4px,3px)}.text-link:hover span{transform:translate(3px,-3px)}.contact-email:hover{color:#594334}
+.project-card:hover .project-image{box-shadow:0 18px 50px #303b361c;transform:translateY(-5px)}.project-card:hover .project-open{transform:translate(3px,-3px);background:var(--ink);color:white}
+.capabilities article:hover{transform:translateY(-5px);border-color:var(--coral)}.capabilities article:hover .capability-index{color:var(--coral)}
+.experience-row:hover{transform:translateX(6px);border-color:#87987a}.approach:hover .asterisk{transform:rotate(135deg)}.next-case>a:hover{color:var(--coral)}
+}
+@media(prefers-reduced-motion:reduce){.project-card:hover .project-image,.capabilities article:hover,.experience-row:hover,.button:hover,.button:active,.header-contact:active,.sculpture-controls button:hover,.sculpture-controls button:active{transform:none}.wordmark:hover span,.approach:hover .asterisk{transform:none}}

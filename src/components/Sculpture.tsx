@@ -62,14 +62,26 @@ export default function Sculpture({kind}:{kind:string}){
    const orbit=new T.Group();scene.add(orbit);const orbitMaterial=new T.MeshBasicMaterial({color:accent,transparent:true,opacity:.23});extras.push(orbitMaterial);
    for(let i=0;i<2;i++){const geo=new T.TorusGeometry(kind==='hero'?2.8:2.2,.008,6,100);geometries.push(geo);const mesh=new T.Mesh(geo,orbitMaterial);mesh.rotation.set(.4+i*.8,.5,-.3);orbit.add(mesh)}
    const dustGeo=new T.SphereGeometry(.035,8,8);geometries.push(dustGeo);for(let i=0;i<14;i++){const mesh=new T.Mesh(dustGeo,mats[i%3]);const angle=i*2.399;mesh.position.set(Math.cos(angle)*2.6,Math.sin(angle)*2.1,Math.sin(i)*.6);orbit.add(mesh)}
-   let visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=0;const motion=matchMedia('(prefers-reduced-motion: reduce)');
-   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7,Math.sqrt(2800000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;camera.position.z=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
+   let visible=true,frame=0,last=0,amount=0,px=0,py=0,drag=false,prev=0,time=0,dirty=true,previousTurn=state.current.turn,previousSpread=state.current.spread,previousReduced=false;const motion=matchMedia('(prefers-reduced-motion: reduce)');
+   const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;dirty=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.7,Math.sqrt(2800000/(w*h))));renderer.setSize(w,h);camera.aspect=w/h;camera.position.z=Math.max(kind==='hero'?10.8:9.1,(kind==='hero'?9.8:8.2)/camera.aspect);camera.updateProjectionMatrix()};const ro=new ResizeObserver(resize);ro.observe(el);resize();
    const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});io.observe(el);
    const move=(e:PointerEvent)=>{const r=el.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;if(drag){state.current.turn+=(e.clientX-prev)*.008;prev=e.clientX}};
-   const down=(e:PointerEvent)=>{if(e.pointerType==='touch')return;drag=true;prev=e.clientX;el.setPointerCapture(e.pointerId)};
+   const down=(e:PointerEvent)=>{if(e.pointerType==='touch'||e.button!==0)return;drag=true;prev=e.clientX;el.setPointerCapture(e.pointerId)};
    const up=()=>{drag=false};const leave=()=>{if(!drag){px=0;py=0}};
-   el.addEventListener('pointermove',move);el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',leave);
-   const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);if(!visible||document.hidden||now-last<32)return;const dt=Math.min((now-last)/1000,.05);last=now;if(!state.current.paused&&!motion.matches)time+=dt;
+   el.addEventListener('pointermove',move);el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);el.addEventListener('pointerleave',leave);
+   const tick=(now:number)=>{if(disposed)return;frame=requestAnimationFrame(tick);if(!visible||document.hidden||now-last<32)return;const dt=Math.min((now-last)/1000,.05);last=now;
+    const turnChanged=state.current.turn!==previousTurn,spreadChanged=state.current.spread!==previousSpread;
+    if(motion.matches!==previousReduced)dirty=true;
+    previousReduced=motion.matches;
+    if(state.current.paused){
+     if(turnChanged)group.rotation.y+=state.current.turn-previousTurn;
+     if(spreadChanged){amount=state.current.spread?1:0;parts.forEach(({mesh,pos,dir})=>mesh.position.copy(pos).addScaledVector(dir,amount))}
+     if(dirty||turnChanged||spreadChanged)renderer.render(scene,camera);
+     previousTurn=state.current.turn;previousSpread=state.current.spread;dirty=false;return;
+    }
+    if(motion.matches&&!dirty&&!turnChanged&&!spreadChanged)return;
+    previousTurn=state.current.turn;previousSpread=state.current.spread;dirty=false;
+    if(!motion.matches)time+=dt;
     const moving=!state.current.paused&&!motion.matches;const bounds=el.getBoundingClientRect();const progress=Math.max(0,Math.min(1,(window.innerHeight-bounds.top)/(window.innerHeight+bounds.height)));const scroll=kind==='hero'?Math.max(0,Math.min(1,-bounds.top/window.innerHeight))*1.8:Math.max(0,.45-progress)*1.8;
     const target=state.current.spread?1: moving?scroll:0;amount=motion.matches?target:amount+(target-amount)*.07;
     parts.forEach(({mesh,pos,dir})=>mesh.position.copy(pos).addScaledVector(dir,amount));
@@ -77,12 +89,13 @@ export default function Sculpture({kind}:{kind:string}){
     const ry=-.32+state.current.turn+(moving?px*.55+scroll*.45+intro*.6:0),rx=.12+(moving?py*.25+scroll*.2:0);
     group.rotation.y+=(ry-group.rotation.y)*(motion.matches?1:.065);group.rotation.x+=(rx-group.rotation.x)*(motion.matches?1:.065);group.rotation.z=-.09+Math.sin(time*.5)*.025;group.position.y=Math.sin(time*.8)*.08-intro*.45;group.scale.setScalar(1-intro*.18);orbit.rotation.z=time*.055;orbit.rotation.y=Math.sin(time*.2)*.15;renderer.render(scene,camera)};
    frame=requestAnimationFrame(tick);setReady(true);
-   cleanup=()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',down);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('pointerleave',leave);geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());[...mats,...extras].forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()};
+   cleanup=()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',down);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('pointerleave',leave);geometries.forEach(g=>g.dispose());textures.forEach(t=>t.dispose());[...mats,...extras].forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove()};
   };
   const lazy=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazy.disconnect();boot().catch(()=>setReady(false))}},{rootMargin:'200px'});lazy.observe(el);
   return()=>{disposed=true;lazy.disconnect();cleanup()};
  },[kind]);
  return <div className={`sculpture ${ready?'is-ready':''}`}><div className="sculpture-fallback" aria-hidden="true"><div/><div/><div/></div><div className="sculpture-canvas" ref={host} role="img" aria-label={names[kind]}/><div className="sculpture-title">{names[kind]}<span>{ready?'DRAG TO ROTATE · OR USE CONTROLS':'3D PROJECT STUDY'}</span></div>{ready&&<div className="sculpture-controls"><button aria-pressed={spread} onClick={()=>setSpread(!spread)}>{spread?'Assemble −':'Explore layers +'}</button><button aria-label={`Rotate ${names[kind]}`} onClick={()=>{state.current.turn+=Math.PI/4}}>↻</button><button aria-label={paused?'Resume motion':'Pause motion'} aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'▶':'Ⅱ'}</button></div>}</div>
 }
+
 
 
