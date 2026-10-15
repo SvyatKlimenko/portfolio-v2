@@ -11,7 +11,7 @@ export default function Sculpture({kind}:{kind:string}){
  useEffect(()=>{input.current.spread=spread;input.current.paused=paused;send.current()},[spread,paused]);
  useEffect(()=>{
   const el=host.current!,compact=matchMedia('(max-width:700px)').matches,motion=matchMedia('(prefers-reduced-motion:reduce)');
-  let disposed=false,started=false,fallingBack=false,worker:Worker|undefined,local:SceneController|undefined,canvas:HTMLCanvasElement|undefined,visible=true,measureFrame=0,drag=false,previousX=0;
+  let disposed=false,started=false,fallingBack=false,worker:Worker|undefined,local:SceneController|undefined,canvas:HTMLCanvasElement|undefined,visible=true,measureFrame=0,drag=false,previousX=0,startX=0,startY=0,touchAxis:'pending'|'horizontal'|'vertical'='pending',activePointer:number|null=null;
   let size:SceneSize={width:1,height:1,pixelRatio:1,bottomLimit:-.65};
   input.current={spread:false,paused:false,turn:0,px:0,py:0,scroll:0,visible:true,reduced:motion.matches};
   setReady(false);setFailed(false);setSpread(false);setPaused(false);
@@ -53,9 +53,28 @@ export default function Sculpture({kind}:{kind:string}){
   const controlsObserver=new MutationObserver(scheduleMeasure);controlsObserver.observe(el.parentElement!,{childList:true});
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;update()});visibility.observe(el);
   const lazy=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){lazy.disconnect();start()}},{rootMargin:compact?'160px':'400px'});lazy.observe(el);
-  const move=(event:PointerEvent)=>{if(event.pointerType==='touch'&&!drag)return;const r=el.getBoundingClientRect();input.current.px=(event.clientX-r.left)/r.width-.5;input.current.py=(event.clientY-r.top)/r.height-.5;if(drag){input.current.turn+=(event.clientX-previousX)*.008;previousX=event.clientX}update()};
-  const down=(event:PointerEvent)=>{if(event.button!==0)return;drag=true;previousX=event.clientX;el.setPointerCapture(event.pointerId)};
-  const up=()=>{drag=false};const leave=()=>{if(!drag){input.current.px=0;input.current.py=0;update()}};
+  const move=(event:PointerEvent)=>{
+   if(event.pointerType==='touch'){
+    if(!drag||event.pointerId!==activePointer)return;
+    const dx=event.clientX-startX,dy=event.clientY-startY;
+    if(touchAxis==='pending'){
+     if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+     touchAxis=Math.abs(dx)>Math.abs(dy)*1.25?'horizontal':'vertical';
+    }
+    // Leave vertical/diagonal gestures to native scrolling. Never preventDefault.
+    if(touchAxis!=='horizontal')return;
+    input.current.turn+=(event.clientX-previousX)*.008;previousX=event.clientX;update();return;
+   }
+   const r=el.getBoundingClientRect();input.current.px=(event.clientX-r.left)/r.width-.5;input.current.py=(event.clientY-r.top)/r.height-.5;
+   if(drag&&event.pointerId===activePointer){input.current.turn+=(event.clientX-previousX)*.008;previousX=event.clientX}update();
+  };
+  const down=(event:PointerEvent)=>{
+   if(event.button!==0||!event.isPrimary||activePointer!==null)return;
+   drag=true;activePointer=event.pointerId;startX=previousX=event.clientX;startY=event.clientY;touchAxis='pending';
+   if(event.pointerType!=='touch')el.setPointerCapture(event.pointerId);
+  };
+  const up=()=>{drag=false;activePointer=null;touchAxis='pending'};
+  const leave=()=>{if(!drag){input.current.px=0;input.current.py=0;update()}};
   el.addEventListener('pointermove',move);el.addEventListener('pointerdown',down);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);el.addEventListener('pointerleave',leave);
   window.addEventListener('scroll',scheduleMeasure,{passive:true});window.addEventListener('resize',scheduleMeasure,{passive:true});document.addEventListener('visibilitychange',update);motion.addEventListener('change',update);
   return()=>{disposed=true;send.current=()=>{};cancelAnimationFrame(measureFrame);lazy.disconnect();visibility.disconnect();resize.disconnect();controlsObserver.disconnect();worker?.terminate();local?.dispose();canvas?.remove();window.removeEventListener('scroll',scheduleMeasure);window.removeEventListener('resize',scheduleMeasure);document.removeEventListener('visibilitychange',update);motion.removeEventListener('change',update);el.removeEventListener('pointermove',move);el.removeEventListener('pointerdown',down);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('pointerleave',leave)};

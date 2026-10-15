@@ -188,3 +188,10 @@ html{scrollbar-gutter:stable}
  .hero-figure{bottom:0;left:6%;font-size:9px}
 }
 @media(max-width:380px){.hero-actions{align-items:stretch;flex-direction:column}.hero-actions .text-link{align-self:flex-start}.sculpture-controls button{padding-inline:7px}.control-label{font-size:10px}}
+
+@media(max-width:700px){
+ .site-header,.site-header:before{transition:background .4s ease,border-color .4s ease}
+ .site-header.menu-is-open,.site-header.menu-is-open:before{background:#e9a68a;border-color:transparent}
+ .menu-is-open .header-contact{background:transparent}
+ .sculpture-canvas{touch-action:pan-y pinch-zoom}
+}

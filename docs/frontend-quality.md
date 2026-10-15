@@ -53,3 +53,19 @@ Raw reports and browser screenshots are local ignored artifacts in `.sites-runti
 The current Sites audience is owner-only. Anonymous requests return 401; audience settings were preserved. A public portfolio launch requires an explicit access change and a separate anonymous verification.
 
 Security response headers must be verified and set by the host (CSP including frame-ancestors, X-Content-Type-Options and Referrer-Policy). The installed Sites static manifest does not document custom response headers; Next static export cannot execute `headers()`. No speculative `_headers` file or unsupported manifest fields were added. Any future CMS preview CSP must explicitly allow the real CMS origin. Local WordPress remains loopback-only.
+
+
+## Follow-up: full-screen menu and touch gestures
+
+2026-10-15, after the mobile menu/sticky header changes. Production export and TypeScript passed. Three serial Lighthouse mobile runs per route, with interactive QA closed:
+
+| Route | Performance runs | Median | TBT range | LCP range | Accessibility / Best practices / SEO |
+| --- | --- | --- | --- | --- | --- |
+| Home | 95, 95, 96 | 95 | 99–141 ms | 2.60–2.65 s | 100 / 100 / 100 |
+| Behind the SaaS | 95, 96, 95 | 95 | 114–128 ms | 2.63 s | 100 / 100 / 100 |
+
+Reports: `.sites-runtime/audit/menu-quiet-{home,saas}-{1,2,3}.json`. These are local production-export measurements, not live PageSpeed Insights or real-user data. An earlier series concurrent with interactive browser QA yielded Home 94/85/93 and SaaS 95/90/95 with lower CPU benchmark indices; those reports remain as `menu-final-*`. Scores depend on device and competing load; 90+ is not a guarantee on every device.
+
+Touch handling now waits for 8 px movement, locks to horizontal rotation only when horizontal distance exceeds vertical distance by 25%, and leaves vertical/diagonal gestures to native scroll. CSS allows `pan-y pinch-zoom`; handlers do not call `preventDefault`. Tests against the actual handlers passed for tap jitter, vertical direction lock, diagonal scrolling and horizontal rotation. Physical-device native touch arbitration remains unverified.
+
+Browser checks: scrolling over the scene moves the page; all four case control panels fit at 320 px, including Explore layers, and do not overlap the caption (minimum measured gap 6.7 px). SaaS controls also fit at 427 and 768 px; no horizontal overflow. Homepage controls fit at 320 px. Open-menu header and panel share the peach background. Geometry, textures, lighting and Worker rendering remain unchanged.
