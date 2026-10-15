@@ -91,6 +91,12 @@ a:focus-visible,button:focus-visible{outline:3px solid #304c40;outline-offset:4p
 .footer,.case-intro{color:#62685d}.case-body li span{color:#9e432e}
 .contact-top .index{color:#684734}.location-mark{color:#56634c}
 .sculpture-loading{color:#405247}
+.case-facts{flex-wrap:wrap}.case-facts .button{flex-shrink:0;white-space:nowrap}
+@media(max-width:700px){
+  .button,.text-link,.header-contact{font-size:15px}
+  .button .arrow-icon,.text-link .arrow-icon,.header-contact .arrow-icon{width:1em;height:1em}
+  .hero-baseline .arrow-icon,.socials .arrow-icon,.footer .arrow-icon{width:1em;height:1em}
+}
 @media(min-width:701px) and (max-width:1000px){
   .hero h1{font-size:clamp(44px,6.1vw,61px)}
   .hero-description{font-size:16px}.hero-copy{padding-block:40px}
@@ -106,7 +112,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #304c40;outline-offset:4p
   .hero h1{font-size:clamp(40px,10.8vw,74px)}
   .hero .eyebrow,.eyebrow,.hero-meta,.hero-baseline,.project-meta,.case-label,.case-facts small,.footer{font-size:11px;letter-spacing:.6px}
   .hero-description,.project-card>p,.capabilities p,.about-left>p:not(.eyebrow):not(.about-lead){font-size:16px}
-  .button,.text-link,.socials{font-size:14px}.button{gap:18px;padding:15px 18px}
+  .button,.text-link{font-size:15px}.socials{font-size:14px}.button{gap:14px;padding:15px 18px}
+  .hero-actions{column-gap:16px}.hero-actions .text-link{gap:10px}
   .section-top{flex-wrap:wrap}.section-top>p:last-child:not(.eyebrow){font-size:14px;margin-bottom:24px}
   .section-heading{gap:16px}.round-arrow{flex-shrink:0}.round-arrow .arrow-icon{width:24px;height:24px}
   .scene-note{font-size:10px;top:4%;right:7%}.scene-wrap .sculpture-title{top:14%;font-size:12px}

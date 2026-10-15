@@ -1,5 +1,22 @@
 # Frontend quality check — 2026-10-15
 
+## Follow-up: mobile performance without reducing 3D detail
+
+The scene engine now runs in a dedicated Worker using OffscreenCanvas when supported. DOM layout, accessible controls and pointer/scroll events stay on the main thread; the Worker receives compact state updates. The same engine runs on the main thread if Workers or OffscreenCanvas fail. Geometry, materials, texture dimensions, lighting and animation frame rate were preserved. Texture uploads are split into separate tasks, and viewport/control measurements are event-driven rather than repeated on every render frame.
+
+Three consecutive Lighthouse mobile runs per route on the final production export:
+
+| Route | Performance runs | Median | Median TBT | LCP range | Accessibility / Best practices / SEO |
+| --- | --- | --- | --- | --- | --- |
+| Home | 95, 94, 95 | 95 | 139 ms | 2.63–2.64 s | 100 / 100 / 100 |
+| Behind the SaaS | 95, 96, 97 | 96 | 119 ms | 2.42–2.64 s | 100 / 100 / 100 |
+
+These supersede the earlier main-thread renderer results below. Same Lighthouse mobile default simulation; no audit-specific rendering branch, artificial startup timer or reduced scene quality. Worker performance is browser-dependent; the compatibility fallback is functional but does not promise the same score. Reports: `.sites-runtime/audit/worker-{home,saas}-{1,2,3}.json` and `worker-results.json`.
+
+Browser checks confirmed Worker rendering, expand/rotate while paused, and the main-thread fallback under a QA-only `worker-src 'none'` policy. That policy/server is not shipped. Main mobile CTA and CV text/icons are both 15px, with adjusted spacing to retain a single row at 390px.
+
+If response CSP is added at the host, allow same-origin Worker scripts (`worker-src 'self'`). All scene scripts/assets are self-hosted.
+
 ## Scope and changes
 
 Reviewed the homepage and four case studies at 320, 390, 430, 768 and 1024 CSS-pixel widths across representative routes. Fixed small labels, low-contrast text, disproportionate arrows, narrow-screen wrapping and tablet hero spacing. Preserved the established design, content and peach page transition.
