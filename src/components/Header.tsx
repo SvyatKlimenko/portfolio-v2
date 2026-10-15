@@ -1,0 +1,3 @@
+'use client';
+import {useState} from 'react';
+export default function Header(){const[open,setOpen]=useState(false);return <header className="site-header"><a className="wordmark" href="/" aria-label="Sviat home">sviat<span>✳</span></a><nav aria-label="Main navigation" className={open?'open':''}><a onClick={()=>setOpen(false)} href="/#work">Selected work</a><a onClick={()=>setOpen(false)} href="/#approach">Approach</a><a onClick={()=>setOpen(false)} href="/#about">About me</a></nav><a className="header-contact" href="/#contact">Let’s talk <span>↗</span></a><button className="menu-toggle" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?'Close':'Menu'} <span>{open?'−':'+'}</span></button></header>}

@@ -1,0 +1,17 @@
+# Portfolio implementation brief
+
+Build a complete English-language portfolio for Sviatoslav Klymenko, a WordPress and React developer based in Vlore, Albania, building commercial websites since 2020. Use the supplied resume and `src/lib/projects.ts` as factual sources. Do not invent achievements or metrics. Keep the SaaS case anonymous. Resume: `public/resume.pdf`.
+
+Study https://sviatdev.com, https://www.3d-discovery.fr/en and https://symboolic.com/en in a browser. Create your own visual direction using the editorial grid and immersive depth of the first reference and the warm light palette of the second. Do not clone their assets or copy their text.
+
+Use Next.js App Router, TypeScript and Three.js; WordPress is the headless CMS. Reuse or improve the typed data layer and the custom WordPress plugin in this repository. Until a WordPress URL is supplied, use truthful local project data. Never imply a live integration was verified if it was not. Keep credentials server-side. If static export is retained, explain that CMS edits require rebuilding; do not claim ISR or live previews.
+
+Design the entire journey: hero, selected projects, detail pages, engineering capabilities, about and experience, contact, footer and 404. Warm ivory background, charcoal text, coral accent, muted sage/blue; generous whitespace, large grotesk typography, small restrained technical labels. Avoid neon gradients, dark dashboard styling and identical generic card sections. Prioritize real work above the tech stack.
+
+Create a purposeful 3D sculpture built from UI modules: matte ceramic panels, a coral sidebar, blue content blocks and small rounded elements. Add subtle pointer response and restrained scroll-driven assembly. Keep text and links in HTML and readable before 3D loads. Use an adaptive render budget, stop offscreen rendering, dispose resources and honor reduced motion. A beautiful static fallback is required. WebGPU is optional; use only if it adds value and preserve a tested fallback.
+
+Use the established truthful case data: FIB Bank (WordPress, Gutenberg, RTL, Kurdish, OpenAI chatbot), Qubstudio (redesign, approximately 80% code refactor, reusable blocks), anonymous SaaS portfolio (7 websites, Gutenberg migrations, Astro, Cloudflare, Payload proof of concept), Ambiq (custom WordPress, SVG and Three.js). Clearly label conceptual illustrations if actual project screenshots are unavailable. Never publish the name of the anonymized project.
+
+Show WordPress, React, Next.js, PHP, Node.js, Payload CMS, Cloudflare Pages/Workers and TypeScript as the confirmed commercial stack. Mention custom PHP plugins and WPML translation synchronization. Do not attach unsupplied Next.js details to a specific client. Contact: sviat.klymenko@gmail.com, github.com/SvyatKlim, linkedin.com/in/sviatoslavklymenko. Offer View work, Download CV and email contact. All controls must work; no simulated form submissions.
+
+Work autonomously through implementation and browser verification. Use frontend-design if available. Verify desktop and 390px mobile layouts, menu, all case links, resume download, contact links, 3D fallback and pause behavior, reduced motion and keyboard navigation. Run the production build and TypeScript checks. Report what was actually tested and any missing CMS setup. Keep edits isolated from unrelated projects. Do not deploy to the existing sviatdev.com domain or activate plugins on its live WordPress without explicit authorization.
