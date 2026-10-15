@@ -6,9 +6,12 @@ import {createContext,useContext,useEffect,useRef,useState,type ComponentProps,t
 const Navigation=createContext<(href:string)=>void>(()=>{});
 const ease='cubic-bezier(.76,0,.24,1)';
 const titles:Record<string,string>={'/':'Selected work','/work/fib-bank/':'FIB Bank','/work/qubstudio/':'Qubstudio','/work/saas-platforms/':'Behind the SaaS','/work/ambiq/':'Ambiq'};
+const colors:Record<string,string>={'/':'#e9a68a','/work/fib-bank/':'#dce8dd','/work/qubstudio/':'#efd1bc','/work/saas-platforms/':'#dfdeed','/work/ambiq/':'#cfdee6'};
 export function PageTransitions({children}:{children:ReactNode}){
  const pathname=usePathname(),router=useRouter(),curtain=useRef<HTMLDivElement>(null);
  const [label,setLabel]=useState('Selected work');
+ const [color,setColor]=useState(colors['/']);
+ const title=useRef<HTMLSpanElement>(null),star=useRef<HTMLElement>(null);
  const busy=useRef(false),animations=useRef<Animation[]>([]),timer=useRef<ReturnType<typeof setTimeout>|null>(null),initial=useRef(true);
  const cancel=()=>{animations.current.forEach(a=>a.cancel());animations.current=[];if(timer.current)clearTimeout(timer.current)};
  const play=(element:Element|null,frames:Keyframe[],options:KeyframeAnimationOptions)=>{const a=element?.animate(frames,options);if(a)animations.current.push(a);return a};
@@ -19,6 +22,8 @@ export function PageTransitions({children}:{children:ReactNode}){
   const main=document.querySelector('main');
   if(covered){
    busy.current=true;
+   play(title.current,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-28px)'}],{duration:360,easing:'ease-in',fill:'forwards'});
+   play(star.current,[{opacity:1,transform:'rotate(0deg) scale(1)'},{opacity:0,transform:'rotate(75deg) scale(.85)'}],{duration:430,easing:ease,fill:'forwards'});
    const reveal=play(curtain.current,[{transform:'translateY(0)'},{transform:'translateY(-101%)'}],{duration:650,easing:ease,fill:'forwards'});
    if(reveal)reveal.onfinish=()=>{busy.current=false};
   }
@@ -28,7 +33,9 @@ export function PageTransitions({children}:{children:ReactNode}){
  },[pathname]);
  const navigate=async(href:string)=>{
   if(busy.current)return;cancel();busy.current=true;
-  const url=new URL(href,location.href);setLabel(titles[url.pathname]||'Sviat studio');
+  const url=new URL(href,location.href),path=url.pathname.replace(/\/?$/,'/');setLabel(titles[path]||'Sviat studio');setColor(colors[path]||colors['/']);
+  play(title.current,[{opacity:0,transform:'translateY(34px)',clipPath:'inset(0 0 100% 0)'},{opacity:1,transform:'translateY(0)',clipPath:'inset(0 0 0% 0)'}],{duration:360,delay:70,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
+  play(star.current,[{opacity:0,transform:'rotate(-65deg) scale(.65)'},{opacity:1,transform:'rotate(0deg) scale(1)'}],{duration:400,delay:40,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'});
   play(document.querySelector('main'),[{opacity:1,transform:'translateY(0) scale(1)'},{opacity:.35,transform:'translateY(-30px) scale(.98)'}],{duration:460,easing:ease,fill:'forwards'});
   const cover=play(curtain.current,[{transform:'translateY(101%)'},{transform:'translateY(0)'}],{duration:460,easing:ease,fill:'forwards'});
   try{await cover?.finished}catch{return}
@@ -36,7 +43,7 @@ export function PageTransitions({children}:{children:ReactNode}){
   timer.current=setTimeout(()=>{cancel();busy.current=false},6000);
   router.push(href);
  };
- return <Navigation.Provider value={navigate}>{children}<div className="page-curtain" ref={curtain} aria-hidden="true"><span className="curtain-kicker">SVIAT / SELECTED WORK</span><span className="curtain-label">{label}<i>✳</i></span><span className="curtain-foot">THOUGHTFULLY BUILT.</span></div></Navigation.Provider>;
+ return <Navigation.Provider value={navigate}>{children}<div className="page-curtain" style={{backgroundColor:color}} ref={curtain} aria-hidden="true"><span className="curtain-kicker">SVIAT / SELECTED WORK</span><span className="curtain-label"><span ref={title}>{label}</span><i ref={star}>✳</i></span><span className="curtain-foot">THOUGHTFULLY BUILT.</span></div></Navigation.Provider>;
 }
 export default function TransitionLink(props:ComponentProps<typeof Link>){
  const navigate=useContext(Navigation);
