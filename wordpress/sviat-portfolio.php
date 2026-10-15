@@ -190,5 +190,15 @@ add_filter('rest_endpoints',function($endpoints){
 add_filter('redirect_canonical',function($url){return isset($_GET['author'])?false:$url;});
 add_action('template_redirect',function(){if(isset($_GET['author'])||is_author()){status_header(404);nocache_headers();exit;}});
 
+// Outgoing mail through SMTP when configured via container environment (secrets never live in the database).
+add_action('phpmailer_init',function($mail){
+    $host=getenv('SVIAT_SMTP_HOST');if(!$host)return;
+    $mail->isSMTP();$mail->Host=$host;$mail->Port=(int)(getenv('SVIAT_SMTP_PORT')?:587);
+    $mail->SMTPSecure=getenv('SVIAT_SMTP_SECURE')?:'tls';$mail->SMTPAuth=true;
+    $mail->Username=(string)getenv('SVIAT_SMTP_USER');$mail->Password=(string)getenv('SVIAT_SMTP_PASSWORD');
+});
+add_filter('wp_mail_from',function($from){$u=getenv('SVIAT_SMTP_USER');return $u&&is_email($u)?$u:$from;});
+add_filter('wp_mail_from_name',function(){return 'Portfolio CMS';});
+
 require_once __DIR__.'/home.php';
 require_once __DIR__.'/publishing.php';
