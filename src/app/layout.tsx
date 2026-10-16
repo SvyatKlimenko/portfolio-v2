@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   twitter: { card: 'summary_large_image', images: ['/social.png'] },
   title: {
-    default: "Sviatoslav Klymenko — WordPress & React Developer",
+    default: "Sviatoslav Klymenko — Web Developer | WordPress, React, Node.js & AI-Assisted Development",
     template: "%s — Sviatoslav Klymenko",
   },
   description:
