@@ -17,6 +17,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: python3 -I deploy/test-publish-worker.py
+      # Same export and SEO checks the server runs before publishing.
+      - run: npm run build
+      - run: node scripts/check-seo.mjs
   deploy:
     # Pushes to main only. The server pulls with its own read-only key and rebuilds through the
     # normal publisher queue; the SSH key below can run nothing except that one script.

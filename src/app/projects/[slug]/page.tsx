@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import TransitionLink from '@/components/PageTransitions';
 import Arrow from '@/components/Arrow';
 import { labProjects } from '@/lib/lab';
+import { getHome } from '@/lib/home';
+import { absoluteUrl, personSchema, personId, jsonLd } from '@/lib/seo';
 
 export const dynamicParams = false;
 export function generateStaticParams() { return labProjects.map(p => ({ slug: p.slug })); }
@@ -19,7 +21,20 @@ export default async function LabProjectPage({ params }: { params: Promise<{ slu
   const p = labProjects.find(p => p.slug === slug);
   if (!p) notFound();
   const next = labProjects[(labProjects.indexOf(p) + 1) % labProjects.length];
+  const home = await getHome();
+  const url = absoluteUrl(`/projects/${p.slug}/`);
+  const schema = { '@context': 'https://schema.org', '@graph': [
+    personSchema(home),
+    { '@type': 'SoftwareSourceCode', '@id': url + '#project', url, name: p.name, description: p.summary, inLanguage: 'en',
+      codeRepository: p.repo, programmingLanguage: p.stack, author: { '@id': personId }, ...(p.demo ? { targetProduct: { '@type': 'WebApplication', url: p.demo } } : {}) },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: absoluteUrl('/projects/') },
+      { '@type': 'ListItem', position: 3, name: p.name, item: url } ] },
+  ] };
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
     <main id="main" className="case lab-case" tabIndex={-1}>
       <section className="case-heading section-shell">
         <TransitionLink className="text-link" href="/projects/"><Arrow direction="left" /> All projects</TransitionLink>
@@ -46,5 +61,6 @@ export default async function LabProjectPage({ params }: { params: Promise<{ slu
       </section>
       <section className="next-case section-shell"><p className="eyebrow">NEXT PROJECT</p><TransitionLink href={`/projects/${next.slug}/`}>{next.name} <span><Arrow direction="up-right" /></span></TransitionLink></section>
     </main>
+    </>
   );
 }

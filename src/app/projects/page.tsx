@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import TransitionLink from '@/components/PageTransitions';
 import Arrow from '@/components/Arrow';
 import { labProjects } from '@/lib/lab';
+import { getHome } from '@/lib/home';
+import { absoluteUrl, personSchema, jsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Projects archive',
@@ -9,8 +11,20 @@ export const metadata: Metadata = {
   alternates: { canonical: '/projects/' },
 };
 
-export default function ProjectsArchive() {
+export default async function ProjectsArchive() {
+  const home = await getHome();
+  const url = absoluteUrl('/projects/');
+  const schema = { '@context': 'https://schema.org', '@graph': [
+    personSchema(home),
+    { '@type': 'CollectionPage', '@id': url, url, name: 'Projects archive', inLanguage: 'en', author: { '@id': absoluteUrl('/#person') },
+      hasPart: labProjects.map(p => ({ '@type': 'SoftwareSourceCode', name: p.name, url: absoluteUrl(`/projects/${p.slug}/`), codeRepository: p.repo })) },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: url } ] },
+  ] };
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
     <main id="main" tabIndex={-1} className="lab">
       <section className="lab-heading section-shell">
         <TransitionLink className="text-link" href="/#work"><Arrow direction="left" /> Selected client work</TransitionLink>
@@ -38,5 +52,6 @@ export default function ProjectsArchive() {
         </ol>
       </section>
     </main>
+    </>
   );
 }
