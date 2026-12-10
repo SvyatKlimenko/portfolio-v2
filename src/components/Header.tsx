@@ -6,7 +6,8 @@ import { useSiteContent } from "./SiteContent";
 import { useEffect, useRef, useState } from "react";
 export default function Header() {
   const { home: h } = useSiteContent();
-  const inHomePreview = usePathname().replace(/\/$/, "") === "/preview/home";
+  const pathname = usePathname();
+  const inHomePreview = pathname.replace(/\/$/, "") === "/preview/home";
   const sectionLink = (url: string) =>
     inHomePreview && url.startsWith("/#") ? url.slice(1) : url;
   const [open, setOpen] = useState(false);
@@ -103,6 +104,13 @@ export default function Header() {
           href={sectionLink("/#about")}
         >
           {h.navAbout}
+        </TransitionLink>
+        <TransitionLink
+          onClick={() => setOpen(false)}
+          href="/projects/"
+          aria-current={pathname.startsWith("/projects") ? "page" : undefined}
+        >
+          Projects
         </TransitionLink>
         <div className="menu-foot" aria-hidden="true">THOUGHTFULLY BUILT.<span>WORDPRESS · REACT · CREATIVE DEVELOPMENT</span></div>
       </nav>
