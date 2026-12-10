@@ -29,11 +29,11 @@
   "aboutCurrent": "Today, I work on several SaaS websites at iTrinity — from React-based content blocks to CMS migrations and frontend performance.",
   "aboutResumeLabel": "The full story, in my CV",
   "aboutCoordinates": "",
-  "aboutLocation": "VLORË, ALBANIA\nOPEN TO REMOTE OPPORTUNITIES",
+  "aboutLocation": "VLORË, ALBANIA\nFREELANCE · PART-TIME · FULL-TIME · REMOTE",
   "aboutExperienceLabel": "RECENT CHAPTERS",
   "aboutExperiencePeriod": "2020 — NOW",
   "contactEyebrow": "NEXT CHAPTER",
-  "contactAvailability": "OPEN TO REMOTE ROLES & CONTRACT PROJECTS",
+  "contactAvailability": "OPEN TO FREELANCE, PART-TIME & FULL-TIME REMOTE WORK",
   "contactHeading": "Your next project.",
   "contactAccent": "Our next conversation.",
   "contactEmail": "sviat.klymenko@gmail.com",
@@ -59,9 +59,9 @@
       "stack": "WordPress / PHP / Gutenberg / WPML"
     },
     {
-      "title": "React & Next.js development.",
+      "title": "React & Astro development.",
       "body": "Responsive interfaces and reusable components, from Figma designs to production websites.",
-      "stack": "React / Next.js / TypeScript / Astro"
+      "stack": "React / TypeScript / Astro"
     },
     {
       "title": "CMS integrations & performance.",
@@ -99,11 +99,23 @@
   "socials": [
     {
       "label": "GitHub",
-      "url": "https://github.com/SvyatKlim"
+      "url": "https://github.com/SvyatKlimenko"
     },
     {
       "label": "LinkedIn",
       "url": "https://www.linkedin.com/in/sviatoslav-klymenko/"
+    },
+    {
+      "label": "Upwork",
+      "url": "https://www.upwork.com/freelancers/~01a8969a5d34de3ab9"
+    },
+    {
+      "label": "Contra",
+      "url": "https://contra.com/sviatoslav_klymenko_gms8avj9"
+    },
+    {
+      "label": "Malt",
+      "url": "https://www.malt.com/profile/sviatoslavklymenko"
     }
   ],
   "featuredProjects": [
