@@ -127,6 +127,12 @@ export default function HomeView({
             </article>
           ))}
         </div>
+        <div className="work-archive">
+          <p>Personal projects and test assignments, open source and runnable with Docker.</p>
+          <TransitionLink className="text-link" href="/projects/">
+            Browse the projects archive <Arrow direction="up-right" />
+          </TransitionLink>
+        </div>
       </section>
       <section id="approach" className="approach section-shell">
         <div className="section-top">
