@@ -55,7 +55,7 @@ export const labProjects: LabProject[] = [
     note: 'The demo database resets every night. Guest accounts and orders in it are fictional.',
     color: 'peach',
     screens: [
-      shot('bistrofood-php', 'site-home', 'Bistro Food home page: headline, order and booking buttons, a photo of a set table and four feature notes', 'Home: hero, feature row and the menu below.'),
+      shot('bistrofood-php', 'site-home', 'Bistro Food home page: headline, order and booking buttons, a photo of a set table, slider arrows with progress bars and four feature notes', 'Home: autoplay hero slider and the feature row.'),
       shot('bistrofood-php', 'site-menu', 'Menu section with Steaks, Burgers and Desserts tabs and six dish cards with photos and prices', 'Menu with category tabs and add-to-order buttons.', 1040),
     ],
     admin: {
@@ -97,7 +97,7 @@ export const labProjects: LabProject[] = [
     color: 'mint',
     screens: [
       shot('wp-books-list-block', 'site-home', 'Paper Shelf home page with the Book Spotlight block showing Moby-Dick, its cover and the opening line Call me Ishmael', 'Home: the Book Spotlight block.'),
-      shot('wp-books-list-block', 'site-shelf', 'Library stats, a Recently added list with covers and descriptions, and four genre cards', 'Books List block in the list style, genre cards below.', 1240),
+      shot('wp-books-list-block', 'site-shelf', 'Library stats, a Recently added list with covers and descriptions, and four genre cards', 'Books List block in the list style, genre cards below.', 1572),
       shot('wp-books-list-block', 'site-book', 'Single book page for Moby-Dick with the cover, author, year, genres and description', 'Single book template.'),
     ],
     admin: {
@@ -183,8 +183,8 @@ export const labProjects: LabProject[] = [
     note: '3D models: Khronos glTF Sample Assets (CC0 and CC BY 4.0), credited in the app.',
     color: 'blue',
     screens: [
-      shot('vue-color-generator', 'app-studio', 'Color Generator with a magenta sofa in the 3D studio, the current hex value, RGB bars and a timeline of colors', '3D studio, current color and timeline.', 1120),
-      shot('vue-color-generator', 'app-details', 'Color details: HEX, RGB and HSL values, contrast with white and black text and five harmony swatches', 'Color details with WCAG contrast and harmonies.', 742),
+      shot('vue-color-generator', 'app-studio', 'Color Generator with a pink sofa in the 3D studio, the current hex value, RGB bars and a timeline of colors', '3D studio, current color and timeline.', 1120),
+      shot('vue-color-generator', 'app-details', 'Color details: HEX, RGB and HSL values, contrast with white and black text and five harmony swatches', 'Color details with WCAG contrast and harmonies.', 702),
     ],
   },
   {
@@ -214,7 +214,9 @@ export const labProjects: LabProject[] = [
       shot('man-with-an-ax', 'site-realms', 'Horizontal rail of realm cards: Ember Hall, Frozen Sea and Mistvale', 'Realm rail.'),
       shot('man-with-an-ax', 'site-giant', 'A giant face frozen in a glacier with glowing eyes', 'The peak: the giant opens his eyes.'),
       shot('man-with-an-ax', 'site-kin', 'Three character portraits: Hakon the father, Eirik the son and Ulfa the seeress, with quotes', 'Characters.'),
-      shot('man-with-an-ax', 'site-play', 'How it would play: Cut, Carry and Keep the fire cards with line icons', 'Gameplay loops.'),
+      shot('man-with-an-ax', 'site-play', 'How it would play: Cut, Carry and Keep the fire cards with an axe, a sled and a campfire', 'Gameplay loops.', 1240),
+      shot('man-with-an-ax', 'site-editions', 'Editions slider: the Standard edition with a cloth map on an oak table and tabs for Saga and Collector’s', 'Editions slide across the table as you scroll.'),
+      shot('man-with-an-ax', 'site-close', 'A father and son by a campfire in a snowy forest, headline Light the fire. The road starts at dawn.', 'Closing scene with the footer.'),
     ],
   },
 ];
