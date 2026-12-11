@@ -9,12 +9,23 @@ export type LabProject = {
   features: string[];
   built: string;
   improved: string[];
-  repo: string;
+  repo?: string;
   demo?: string;
   run: string;
   note?: string;
   color: 'mint' | 'peach' | 'lavender' | 'blue';
+  // Screenshots in public/projects/<slug>/, taken from the demo install.
+  screens: Screen[];
+  // What the admin side shows; omitted for projects without one.
+  admin?: { summary: string; points: string[]; screens: Screen[] };
 };
+
+export type Screen = { src: string; alt: string; caption: string; width: number; height: number };
+
+const shot = (slug: string, name: string, alt: string, caption: string, height = 900, width = 1440): Screen =>
+  ({ src: `/projects/${slug}/${name}.webp`, alt, caption, width, height });
+
+const demo = (path: string) => `https://demo.sviatdev.com/${path}/`;
 
 const gh = (name: string) => `https://github.com/SvyatKlimenko/${name}`;
 
@@ -23,94 +34,187 @@ export const labProjects: LabProject[] = [
     slug: 'bistrofood-php',
     name: 'Bistro Food',
     kind: 'PHP · MVC · NO FRAMEWORK',
-    summary: 'A restaurant website with an online menu, cart, customer accounts and an admin panel, written in plain PHP 8.3 with its own router and data layer.',
-    stack: ['PHP 8.3', 'PDO', 'MariaDB', 'Bootstrap 5', 'SCSS', 'Docker'],
+    summary: 'A restaurant website with an online menu, cart, table booking, customer accounts and a staff panel with a kitchen board, written in plain PHP 8.3 with its own router and data layer.',
+    stack: ['PHP 8.3', 'PDO', 'MariaDB', 'SCSS', 'webpack', 'Docker'],
     features: [
-      'Menu and products from MariaDB, with optional add-ons per dish.',
-      'Cookie cart validated on the server; checkout creates an order and charges the account balance.',
-      'Registration and sign-in with bcrypt password hashes, customer order history.',
-      'Admin panel: orders dashboard, products with image upload, editable content blocks.',
+      'Menu from MariaDB with category tabs and optional add-ons per dish; a cookie cart validated on the server.',
+      'Checkout creates an order and charges the account balance; customers see each order and its status.',
+      'Table booking and newsletter sign-up are validated on the server and land in the staff panel.',
+      'Registration and sign-in with bcrypt password hashes; every page text is editable by staff.',
     ],
-    built: 'Routing, the data layer, cart and order logic, authentication, the admin panel, templates and styles.',
+    built: 'Routing, the data layer, cart and order logic, authentication, the staff panel, templates and styles.',
     improved: [
-      'Every SQL query uses prepared statements; CSRF tokens on all forms; admin actions check the role.',
+      'Every SQL query uses prepared statements; CSRF tokens on all forms; staff actions check the role.',
       'Image uploads are checked by real MIME type and stored under random names; PHP cannot run in the uploads folder.',
-      'Escaped output in all templates, hardened sessions, proper 404 and 500 pages.',
-      'Runs with one Docker Compose command, also from a sub-folder behind a reverse proxy; CI runs a smoke test.',
+      'Redesigned in an olive bistro style with photos generated in Nano Banana; content security policy without inline scripts.',
+      'Demo activity is seeded relative to today, so the dashboard always shows the last two weeks of orders and the coming bookings.',
     ],
     repo: gh('bistrofood-php'),
+    demo: demo('bistrofood'),
     run: 'cp .env.example .env && ./scripts/setup.sh',
-    note: 'The table booking and newsletter forms are front-end only.',
+    note: 'The demo database resets every night. Guest accounts and orders in it are fictional.',
     color: 'peach',
+    screens: [
+      shot('bistrofood-php', 'site-home', 'Bistro Food home page: headline, order and booking buttons, a photo of a set table and four feature notes', 'Home: hero, feature row and the menu below.'),
+      shot('bistrofood-php', 'site-menu', 'Menu section with Steaks, Burgers and Desserts tabs and six dish cards with photos and prices', 'Menu with category tabs and add-to-order buttons.', 1040),
+    ],
+    admin: {
+      summary: 'A staff panel built from scratch in the site style: the numbers a restaurant owner looks at first, and a kitchen board that moves orders along.',
+      points: [
+        'Revenue for the last seven days with the change against the week before, open orders, upcoming bookings and newsletter size.',
+        '14-day sales chart and the five best sellers of the month, computed in SQL.',
+        'Kitchen board: orders by status (new, preparing, ready, completed, cancelled) with a one-click next step.',
+        'Menu editor with photo upload and preview, booking confirmation and an editor for every text on the site.',
+      ],
+      screens: [
+        shot('bistrofood-php', 'admin-dashboard', 'Staff dashboard with revenue, open orders, bookings and newsletter cards, a sales bar chart, best sellers, latest orders and next bookings', 'Dashboard: key numbers, sales chart, best sellers, latest orders and bookings.', 1460),
+        shot('bistrofood-php', 'admin-orders', 'Orders page with status tabs and counts, and a table of orders with status badges and next-step buttons', 'Kitchen board: status tabs and next-step buttons.', 1100),
+      ],
+    },
   },
   {
     slug: 'wp-books-list-block',
-    name: 'Books List Block',
-    kind: 'WORDPRESS · GUTENBERG PLUGIN',
-    summary: 'A WordPress plugin with a dynamic Gutenberg block that lists the latest books and their authors, backed by a custom post type and a REST endpoint.',
+    name: 'Paper Shelf',
+    kind: 'WORDPRESS · GUTENBERG PLUGIN · BLOCK THEME',
+    summary: 'A WordPress plugin with two dynamic Gutenberg blocks (a books list and a book spotlight), a books post type with genres, and a demo block theme built around them.',
     stack: ['WordPress', 'Block API v3', 'React', 'PHP', 'REST API', 'Docker'],
     features: [
-      'Books post type with an author field, registered for the REST API.',
-      'Server-rendered block: always current and readable without JavaScript.',
-      'Live editor preview through apiFetch, with settings for the number of books and the date.',
-      'Public endpoint with argument validation: /wp-json/books-list-block/v1/books.',
+      'Books post type with author, year, cover and a Genre taxonomy, all available in the REST API.',
+      'Books List block in grid, list and shelf styles; filters by genre and picks up the genre on its archive page.',
+      'Book Spotlight block: a featured book with its cover, opening line and genres, previewed live in the editor.',
+      'Paper Shelf demo theme (a Twenty Twenty-Five child theme): home, genre pages and a single-book template.',
     ],
-    built: 'The whole plugin: post type, meta field, REST controller, the block (editor, server render, styles) and the Docker demo.',
+    built: 'The whole plugin (post type, taxonomy, meta, REST controller, both blocks, editor panel, admin screens), the demo theme and the Docker setup.',
     improved: [
-      'Rewritten from client-side innerHTML rendering to a server-rendered block with escaped output.',
-      'Meta box saves check a nonce, autosave and user capability; the meta value is sanitized.',
+      'Rewritten from client-side innerHTML rendering to server-rendered blocks with escaped output.',
+      'Meta saves check a nonce, autosave and user capability; values are sanitized and registered for the REST API.',
       'WordPress Coding Standards (PHPCS), ESLint and Stylelint pass in CI.',
-      'One-command Docker demo that installs WordPress, activates the plugin and builds a sample page.',
+      'One-command Docker demo that installs WordPress, the plugin, the theme and eight classic novels with covers.',
     ],
     repo: gh('wp-books-list-block'),
+    demo: demo('books'),
     run: 'cp .env.example .env && ./scripts/setup.sh',
     color: 'mint',
+    screens: [
+      shot('wp-books-list-block', 'site-home', 'Paper Shelf home page with the Book Spotlight block showing Moby-Dick, its cover and the opening line Call me Ishmael', 'Home: the Book Spotlight block.'),
+      shot('wp-books-list-block', 'site-shelf', 'Library stats, a Recently added list with covers and descriptions, and four genre cards', 'Books List block in the list style, genre cards below.', 1240),
+      shot('wp-books-list-block', 'site-book', 'Single book page for Moby-Dick with the cover, author, year, genres and description', 'Single book template.'),
+    ],
+    admin: {
+      summary: 'The admin is set up for the person who adds books, not for a developer: everything a book needs is in one place.',
+      points: [
+        '"Library at a glance" dashboard widget: counts, the latest books and the ones missing a cover or an author.',
+        'Books list with cover, author and year columns; author and year are sortable.',
+        'A "Book details" panel in the block editor sidebar for author and year, next to the Genres panel.',
+        'Block settings for count, style and genre, with a live server-side preview.',
+      ],
+      screens: [
+        shot('wp-books-list-block', 'admin-dashboard', 'WordPress dashboard with the Library at a glance widget', 'Dashboard widget for the library.'),
+        shot('wp-books-list-block', 'admin-books', 'Books list in wp-admin with cover thumbnails, authors, years and genres', 'Books list with cover, author and year columns.'),
+        shot('wp-books-list-block', 'admin-editor', 'Block editor for Moby-Dick with the Book details panel (author and year) and the Genres panel open', 'Book details panel in the editor.'),
+      ],
+    },
   },
   {
     slug: 'elvinci-wordpress-theme',
     name: 'Elvinci',
     kind: 'WORDPRESS THEME · ACF BLOCKS',
-    summary: 'A custom WordPress theme for a news and blog site: a hero slider and a posts grid built as ACF Pro blocks, with an SCSS and webpack build.',
+    summary: 'A custom WordPress theme for a magazine about home, travel and calm work: ACF Pro blocks for the hero slider and posts grid, a native fallback, and an editorial admin.',
     stack: ['WordPress', 'PHP', 'ACF Pro', 'SCSS', 'webpack', 'Swiper'],
     features: [
-      'Hero slider and posts grid as editable ACF blocks.',
-      'Theme options page for footer and social links.',
-      'Custom menu walker and responsive navigation.',
-      'Demo content and media included for a quick local start.',
+      'Hero slider and posts grid as editable ACF blocks; without ACF Pro the same layout is built from native data.',
+      "Home sections: editor's pick, one column per topic, an \"About the journal\" band with live counts and RSS.",
+      'Posts with a reading progress bar, author box, previous and next links and related stories.',
+      'Theme options page for the footer and social links; custom menu walker with aria-current.',
     ],
-    built: 'The theme: templates, ACF blocks, helpers, styles and the asset build.',
+    built: 'The theme: templates, ACF blocks, helpers, admin tweaks, styles and the asset build.',
     improved: [
       'All template output escaped; media-library SVG icons sanitized with an allowlist.',
-      'Options page restricted to administrators; menu walker rewritten with aria-current.',
+      'Options page restricted to administrators; real buttons with labels for the menu and slider controls.',
+      'Redesigned as an off-white magazine with bold display type and cobalt labels; photos generated in Nano Banana.',
       'Moved from the deprecated node-sass to Dart Sass; Stylelint clean; CI builds the assets.',
-      'Real buttons with labels for the menu and slider controls.',
     ],
     repo: gh('elvinci-wordpress-theme'),
+    demo: demo('elvinci'),
     run: 'cp .env.example .env && ./scripts/setup.sh',
-    note: 'ACF Pro is a paid plugin: the blocks need a license key to render.',
+    note: 'ACF Pro is a paid plugin. The demo runs with it; without a key the theme falls back to native WordPress data.',
     color: 'lavender',
+    screens: [
+      shot('elvinci-wordpress-theme', 'site-home', 'Elvinci Journal home page with a full-width hero slide about a mountain cabin weekend and the latest posts', 'Home: hero slider and latest posts.'),
+      shot('elvinci-wordpress-theme', 'site-sections', "Editor's pick with a large photo, and Read by topic columns for Home and Living, Travel and Work", "Editor's pick and topic columns.", 1140),
+      shot('elvinci-wordpress-theme', 'site-post', 'Article page with category badge, large title, meta line and a lake photo', 'Article layout.'),
+    ],
+    admin: {
+      summary: 'A quieter wp-admin with an editorial dashboard, so the editor sees what to write and fix next.',
+      points: [
+        '"Editorial desk" widget: published, drafts, scheduled, words live, stories per topic and the latest posts with covers.',
+        'A "Needs attention" list of posts missing a cover, an excerpt or tags.',
+        'Cover and reading-time columns in the posts list; welcome panel, news feed and Quick Draft removed.',
+        'Login screen in the journal colours with the site name instead of the WordPress logo.',
+      ],
+      screens: [
+        shot('elvinci-wordpress-theme', 'admin-dashboard', 'Dashboard with the Editorial desk widget: counts, stories per topic bars, latest posts and needs attention', 'Editorial desk widget.'),
+        shot('elvinci-wordpress-theme', 'admin-posts', 'Posts list with cover thumbnails and a reading time column', 'Posts list with cover and reading time.'),
+        shot('elvinci-wordpress-theme', 'admin-login', 'Branded login form: Elvinci Journal, editor sign-in, black button and a cobalt shadow', 'Branded login.', 600, 800),
+      ],
+    },
   },
   {
     slug: 'vue-color-generator',
     name: 'Vue Color Generator',
-    kind: 'VUE 3 · TEST ASSIGNMENT',
-    summary: 'A small single-page app built as a Vue 3 and Quasar test assignment: random RGB values, a live hex color and counters with a three-second delay.',
-    stack: ['Vue 3', 'Quasar', 'TypeScript', 'Vite'],
+    kind: 'VUE 3 · THREE.JS · TEST ASSIGNMENT',
+    summary: 'A Vue 3 and Quasar test assignment grown into a small color studio: random RGB colors repaint 3D models, with WCAG contrast, harmonies and delayed counters.',
+    stack: ['Vue 3', 'Quasar', 'TypeScript', 'Three.js', 'Vite'],
     features: [
-      'Start and stop generation of three numbers once per second.',
-      'Decimal and colored hex views of the same values.',
-      'Live and delayed counters with reset, sharing one v-model component.',
-      'A select that renders any view on demand, optionally with a delay.',
+      'Start and stop generation of three numbers once per second (also with the space bar).',
+      '3D studio: eight glTF models repainted by each new color, the accent takes the previous one.',
+      'Color details: HEX, RGB and HSL with copy buttons, WCAG contrast with white and black text, five harmonies.',
+      'Live and delayed counters with reset, and a select that renders any view, optionally three seconds behind.',
     ],
-    built: 'The whole app: state and timers in the Composition API, typed components and the layout.',
+    built: 'The whole app: state and timers in the Composition API, typed components, the Three.js studio and the layout.',
     improved: [
-      'Fixed the random range so 255 can be generated.',
-      'All timers are cleared when the page unmounts.',
-      'The build works from any sub-path; lint, type check and build run in CI.',
+      'Fixed the random range so 255 can be generated; delayed values are derived from timestamps, so they never drift.',
+      'All timers and WebGL resources are released when the page unmounts.',
+      'The build works from any sub-path; lint, type check and build run in CI; a Docker image serves it on the demo server.',
     ],
     repo: gh('vue-color-generator'),
-    demo: 'https://svyatklimenko.github.io/vue-color-generator/',
+    demo: demo('color-generator'),
     run: 'npm install && npm run dev',
+    note: '3D models: Khronos glTF Sample Assets (CC0 and CC BY 4.0), credited in the app.',
     color: 'blue',
+    screens: [
+      shot('vue-color-generator', 'app-studio', 'Color Generator with a magenta sofa in the 3D studio, the current hex value, RGB bars and a timeline of colors', '3D studio, current color and timeline.', 1120),
+      shot('vue-color-generator', 'app-details', 'Color details: HEX, RGB and HSL values, contrast with white and black text and five harmony swatches', 'Color details with WCAG contrast and harmonies.', 742),
+    ],
+  },
+  {
+    slug: 'man-with-an-ax',
+    name: 'Man with an Ax',
+    kind: 'SCROLL-DRIVEN LANDING · CONCEPT',
+    summary: 'A scroll-driven landing page for an original Norse saga game concept: scrubbed camera moves, pinned story lines, a horizontal realm rail and snow that settles on the headings.',
+    stack: ['HTML', 'CSS', 'JavaScript', 'ScrollCraft', 'ffmpeg'],
+    features: [
+      'Two scroll-scrubbed video moves made from still artwork: the ridge, and a giant who opens his eyes.',
+      'Pinned story lines over a carved stone, a horizontal rail of four realms and a pinned character reveal.',
+      'Signature detail: snow settles on every heading while you stay still and blows off when you scroll hard.',
+      'A gameplay section and an editions block, all clearly marked as a concept with nothing for sale.',
+    ],
+    built: 'Concept, story, art direction, the page, the snow effect and the scrub clips. The scroll engine is ScrollCraft (MIT).',
+    improved: [
+      'Redesign of a 2022 Gulp and Bootstrap fan page: original story and twelve images generated in Nano Banana instead of official game art.',
+      'All text is real HTML and readable without JavaScript; reduced motion turns off snow and scrubbing.',
+      'Phones get a 720p clip and a portrait crop of the hero; the snow canvas stops when the tab is hidden.',
+    ],
+    demo: demo('man-with-an-ax'),
+    run: 'npx serve .',
+    note: 'The game is fictional. The repository is private for now.',
+    color: 'peach',
+    screens: [
+      shot('man-with-an-ax', 'site-hero', 'A father with an axe and his son with a lantern on a snowy ridge, headline A father, an axe, and the longest winter', 'Hero before the scrubbed camera move.'),
+      shot('man-with-an-ax', 'site-realms', 'Horizontal rail of realm cards: Ember Hall, Frozen Sea and Mistvale', 'Realm rail.'),
+      shot('man-with-an-ax', 'site-giant', 'A giant face frozen in a glacier with glowing eyes', 'The peak: the giant opens his eyes.'),
+      shot('man-with-an-ax', 'site-kin', 'Three character portraits: Hakon the father, Eirik the son and Ulfa the seeress, with quotes', 'Characters.'),
+      shot('man-with-an-ax', 'site-play', 'How it would play: Cut, Carry and Keep the fire cards with line icons', 'Gameplay loops.'),
+    ],
   },
 ];
