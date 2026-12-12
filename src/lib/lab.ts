@@ -222,7 +222,7 @@ export const labProjects: LabProject[] = [
   {
     slug: 'murmur',
     name: 'Murmur',
-    kind: 'CREATIVE DEVELOPMENT · THREE.JS · WEBGL',
+    kind: 'CREATIVE DEVELOPMENT · THREE.JS · WORK IN PROGRESS',
     summary: 'A four-minute interactive film in six chapters: one starling with a white feather crosses an alpine valley from sunset to sunrise inside a murmuration of up to 18,800 birds.',
     stack: ['Three.js', 'WebGL 2', 'GLSL', 'Web Audio', 'Blender', 'Csound', 'Vite', 'Playwright'],
     features: [
@@ -240,7 +240,7 @@ export const labProjects: LabProject[] = [
     ],
     demo: demo('murmur'),
     run: 'npm ci && npm run dev',
-    note: 'First version in 2 h 37 min of active work over one day (9 h 22 min with breaks). Paintings generated with AI image tools from the original art direction. Work in progress; the repository is private for now.',
+    note: 'Work in progress: chapters, motion and sound are still changing. First version in 2 h 37 min of active work over one day (9 h 22 min with breaks). Paintings generated with AI image tools from the original art direction. The repository is private for now.',
     color: 'lavender',
     screens: [
       shot('murmur', 'site-opening', 'Murmur opening screen: a starling with a pale feather flies over a sunset lake toward a murmuration crossing the sun, with the title and a Watch film button', 'The Gathering: the opening screen.'),
